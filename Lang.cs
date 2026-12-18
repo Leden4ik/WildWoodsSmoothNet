@@ -122,6 +122,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Instant pickup and throw",
                 ["setSmooth"] = "Smooth network movement",
                 ["setHits"] = "Fair hits and dodges (host)",
+                ["setRooms"] = "Room list when joining",
+                ["roomsButton"] = "Room list",
+                ["roomsWait"] = "Looking for open rooms...",
+                ["roomsNone"] = "No open rooms right now",
+                ["roomsFailed"] = "No connection to Photon, trying again...",
             },
             ["ru"] = new Dictionary<string, string>
             {
@@ -165,6 +170,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Мгновенный подбор и бросок",
                 ["setSmooth"] = "Плавное движение по сети",
                 ["setHits"] = "Честные попадания и увороты (хост)",
+                ["setRooms"] = "Список лобби при подключении",
+                ["roomsButton"] = "Список лобби",
+                ["roomsWait"] = "Ищу открытые лобби...",
+                ["roomsNone"] = "Открытых лобби сейчас нет",
+                ["roomsFailed"] = "Нет связи с Photon, пробую ещё раз...",
             },
             ["uk"] = new Dictionary<string, string>
             {
@@ -208,6 +218,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Миттєвий підбір і кидок",
                 ["setSmooth"] = "Плавний рух у мережі",
                 ["setHits"] = "Чесні влучання й ухилення (хост)",
+                ["setRooms"] = "Список лобі при підключенні",
+                ["roomsButton"] = "Список лобі",
+                ["roomsWait"] = "Шукаю відкриті лобі...",
+                ["roomsNone"] = "Відкритих лобі зараз немає",
+                ["roomsFailed"] = "Немає зв'язку з Photon, пробую ще раз...",
             },
             ["de"] = new Dictionary<string, string>
             {
@@ -251,6 +266,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Sofort aufheben und werfen",
                 ["setSmooth"] = "Flüssige Bewegung im Netz",
                 ["setHits"] = "Faire Treffer und Ausweichen (Host)",
+                ["setRooms"] = "Raumliste beim Beitreten",
+                ["roomsButton"] = "Raumliste",
+                ["roomsWait"] = "Suche offene Räume...",
+                ["roomsNone"] = "Zurzeit keine offenen Räume",
+                ["roomsFailed"] = "Keine Verbindung zu Photon, neuer Versuch...",
             },
             ["fr"] = new Dictionary<string, string>
             {
@@ -294,6 +314,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Ramassage et lancer immédiats",
                 ["setSmooth"] = "Déplacements réseau fluides",
                 ["setHits"] = "Touches et esquives justes (hôte)",
+                ["setRooms"] = "Liste des salons à rejoindre",
+                ["roomsButton"] = "Liste des salons",
+                ["roomsWait"] = "Recherche de salons ouverts...",
+                ["roomsNone"] = "Aucun salon ouvert pour le moment",
+                ["roomsFailed"] = "Pas de connexion à Photon, nouvel essai...",
             },
             ["es"] = new Dictionary<string, string>
             {
@@ -337,6 +362,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Recoger y lanzar al instante",
                 ["setSmooth"] = "Movimiento en red fluido",
                 ["setHits"] = "Golpes y esquivas justos (anfitrión)",
+                ["setRooms"] = "Lista de salas al unirse",
+                ["roomsButton"] = "Lista de salas",
+                ["roomsWait"] = "Buscando salas abiertas...",
+                ["roomsNone"] = "No hay salas abiertas ahora",
+                ["roomsFailed"] = "Sin conexión con Photon, reintentando...",
             },
             ["pt"] = new Dictionary<string, string>
             {
@@ -380,6 +410,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Pegar e arremessar na hora",
                 ["setSmooth"] = "Movimento suave em rede",
                 ["setHits"] = "Acertos e esquivas justos (host)",
+                ["setRooms"] = "Lista de salas ao entrar",
+                ["roomsButton"] = "Lista de salas",
+                ["roomsWait"] = "Procurando salas abertas...",
+                ["roomsNone"] = "Nenhuma sala aberta no momento",
+                ["roomsFailed"] = "Sem conexão com o Photon, tentando de novo...",
             },
             ["it"] = new Dictionary<string, string>
             {
@@ -423,6 +458,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Raccolta e lancio immediati",
                 ["setSmooth"] = "Movimento di rete fluido",
                 ["setHits"] = "Colpi e schivate equi (host)",
+                ["setRooms"] = "Elenco stanze per entrare",
+                ["roomsButton"] = "Elenco stanze",
+                ["roomsWait"] = "Cerco stanze aperte...",
+                ["roomsNone"] = "Nessuna stanza aperta al momento",
+                ["roomsFailed"] = "Nessuna connessione a Photon, riprovo...",
             },
             ["pl"] = new Dictionary<string, string>
             {
@@ -466,6 +506,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Natychmiastowe podnoszenie i rzut",
                 ["setSmooth"] = "Płynny ruch w sieci",
                 ["setHits"] = "Uczciwe trafienia i uniki (host)",
+                ["setRooms"] = "Lista pokoi przy dołączaniu",
+                ["roomsButton"] = "Lista pokoi",
+                ["roomsWait"] = "Szukam otwartych pokoi...",
+                ["roomsNone"] = "Brak otwartych pokoi",
+                ["roomsFailed"] = "Brak połączenia z Photon, próbuję ponownie...",
             },
             ["cs"] = new Dictionary<string, string>
             {
@@ -509,6 +554,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Okamžité sebrání a hod",
                 ["setSmooth"] = "Plynulý pohyb po síti",
                 ["setHits"] = "Férové zásahy a úhyby (hostitel)",
+                ["setRooms"] = "Seznam místností při připojení",
+                ["roomsButton"] = "Seznam místností",
+                ["roomsWait"] = "Hledám otevřené místnosti...",
+                ["roomsNone"] = "Žádné otevřené místnosti",
+                ["roomsFailed"] = "Bez spojení s Photonem, zkouším znovu...",
             },
             ["hu"] = new Dictionary<string, string>
             {
@@ -552,6 +602,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Azonnali felvétel és dobás",
                 ["setSmooth"] = "Sima hálózati mozgás",
                 ["setHits"] = "Igazságos találat és kitérés (host)",
+                ["setRooms"] = "Szobalista csatlakozáskor",
+                ["roomsButton"] = "Szobalista",
+                ["roomsWait"] = "Nyitott szobák keresése...",
+                ["roomsNone"] = "Most nincs nyitott szoba",
+                ["roomsFailed"] = "Nincs kapcsolat a Photonnal, újrapróbálom...",
             },
             ["tr"] = new Dictionary<string, string>
             {
@@ -595,6 +650,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "Anında alma ve atma",
                 ["setSmooth"] = "Akıcı ağ hareketi",
                 ["setHits"] = "Adil isabet ve kaçınma (ev sahibi)",
+                ["setRooms"] = "Katılırken oda listesi",
+                ["roomsButton"] = "Oda listesi",
+                ["roomsWait"] = "Açık odalar aranıyor...",
+                ["roomsNone"] = "Şu anda açık oda yok",
+                ["roomsFailed"] = "Photon bağlantısı yok, yeniden deneniyor...",
             },
             ["ja"] = new Dictionary<string, string>
             {
@@ -638,6 +698,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "拾う・投げるを即時表示",
                 ["setSmooth"] = "ネットワーク移動を滑らかに",
                 ["setHits"] = "公平な命中と回避（ホスト）",
+                ["setRooms"] = "参加画面に部屋一覧を表示",
+                ["roomsButton"] = "部屋一覧",
+                ["roomsWait"] = "公開中の部屋を探しています...",
+                ["roomsNone"] = "公開中の部屋はありません",
+                ["roomsFailed"] = "Photonに接続できません。再試行中...",
             },
             ["ko"] = new Dictionary<string, string>
             {
@@ -681,6 +746,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "줍기와 던지기 즉시 표시",
                 ["setSmooth"] = "부드러운 네트워크 이동",
                 ["setHits"] = "공정한 명중과 회피 (호스트)",
+                ["setRooms"] = "참가 화면에 방 목록 표시",
+                ["roomsButton"] = "방 목록",
+                ["roomsWait"] = "열린 방을 찾는 중...",
+                ["roomsNone"] = "지금은 열린 방이 없습니다",
+                ["roomsFailed"] = "Photon에 연결할 수 없어 다시 시도 중...",
             },
             ["zh-Hans"] = new Dictionary<string, string>
             {
@@ -724,6 +794,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "即时拾取和投掷",
                 ["setSmooth"] = "平滑网络移动",
                 ["setHits"] = "公平的命中与闪避（主机）",
+                ["setRooms"] = "加入界面显示房间列表",
+                ["roomsButton"] = "房间列表",
+                ["roomsWait"] = "正在查找开放的房间...",
+                ["roomsNone"] = "目前没有开放的房间",
+                ["roomsFailed"] = "无法连接 Photon，正在重试...",
             },
             ["zh-Hant"] = new Dictionary<string, string>
             {
@@ -767,6 +842,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "即時拾取和投擲",
                 ["setSmooth"] = "平滑網路移動",
                 ["setHits"] = "公平的命中與閃避（主機）",
+                ["setRooms"] = "加入畫面顯示房間列表",
+                ["roomsButton"] = "房間列表",
+                ["roomsWait"] = "正在尋找開放的房間...",
+                ["roomsNone"] = "目前沒有開放的房間",
+                ["roomsFailed"] = "無法連線到 Photon，正在重試...",
             },
             ["th"] = new Dictionary<string, string>
             {
@@ -810,6 +890,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "เก็บและขว้างทันที",
                 ["setSmooth"] = "การเคลื่อนที่ผ่านเน็ตลื่นไหล",
                 ["setHits"] = "การโจมตีและหลบที่ยุติธรรม (โฮสต์)",
+                ["setRooms"] = "รายการห้องเมื่อเข้าร่วม",
+                ["roomsButton"] = "รายการห้อง",
+                ["roomsWait"] = "กำลังค้นหาห้องที่เปิดอยู่...",
+                ["roomsNone"] = "ขณะนี้ไม่มีห้องที่เปิดอยู่",
+                ["roomsFailed"] = "เชื่อมต่อ Photon ไม่ได้ กำลังลองใหม่...",
             },
             ["hi"] = new Dictionary<string, string>
             {
@@ -853,6 +938,11 @@ namespace WildWoodsSmoothNet
                 ["setItems"] = "तुरंत उठाना और फेंकना",
                 ["setSmooth"] = "नेटवर्क पर सहज गति",
                 ["setHits"] = "निष्पक्ष वार और बचाव (होस्ट)",
+                ["setRooms"] = "जुड़ते समय कमरों की सूची",
+                ["roomsButton"] = "कमरों की सूची",
+                ["roomsWait"] = "खुले कमरे खोजे जा रहे हैं...",
+                ["roomsNone"] = "अभी कोई खुला कमरा नहीं है",
+                ["roomsFailed"] = "Photon से संपर्क नहीं, फिर से कोशिश...",
             },
         };
     }

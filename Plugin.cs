@@ -25,7 +25,7 @@ namespace WildWoodsSmoothNet
         SteamOnly
     }
 
-    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.9.2")]
+    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.11.1")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -51,6 +51,7 @@ namespace WildWoodsSmoothNet
         internal static ConfigEntry<bool> FairDodge;
         internal static ConfigEntry<float> DodgeMaxSeconds;
         internal static ConfigEntry<Connection> SteamMode;
+        internal static ConfigEntry<bool> ShowRoomList;
 
         // Values the patched KCC code reads
         internal static bool ItemsReady;
@@ -109,6 +110,9 @@ namespace WildWoodsSmoothNet
                 "Usual: as in the game. SteamTraffic: the room is made in Photon, the game itself goes through Steam; the one who joins turns it on, the host needs the mod too, without an answer from Steam the game connects as usual. SteamOnly: the room you create does without Photon, friends with the mod come by a Steam invitation or by the code");
             if (oldOn) SteamMode.Value = Connection.SteamTraffic;
 
+            ShowRoomList = Config.Bind("Rooms", "ShowList", true,
+                "Show the list of open rooms on the join screen. The choice of devices for several players at one computer is hidden then");
+
             StunFix.Apply();
             ApplySmoothing();
             SmoothEnabled.SettingChanged += (s, e) => ApplySmoothing();
@@ -160,8 +164,14 @@ namespace WildWoodsSmoothNet
                 RoomHooks.InviteRegionFixed = TryPatch(h, typeof(InviteRegionPatch)) == 1;
                 if (RoomHooks.InviteRegionFixed) ok++;
             }
-            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length + roomPatches.Length + 1} patches applied");
+            Type[] listPatches =
+            {
+                typeof(RoomListSortPatch), typeof(RoomListClickPatch), typeof(JoinStartPatch), typeof(HostStartPatch), typeof(JoinFailedPatch), typeof(JoinReportPatch)
+            };
+            ok += PatchGroup(h, typeof(RoomList), listPatches, () => RoomList.Broken = true);
+            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length + roomPatches.Length + 1 + listPatches.Length} patches applied");
             Menu.Init();
+            if (!RoomList.Broken) RoomList.Init();
         }
 
         private static void ApplySmoothing()
@@ -337,6 +347,14 @@ namespace WildWoodsSmoothNet
                 return ip + addr.Substring(colon);
             }
             return string.IsNullOrEmpty(addr) ? ip : addr;
+        }
+
+        // For the log: which server, its address and the ping to it
+        internal static string Short(NetworkRunner runner)
+        {
+            object client = GetClient(runner);
+            var peer = client == null || peerProp == null ? null : peerProp.GetValue(client) as ExitGames.Client.Photon.PhotonPeer;
+            return peer == null ? null : Convert.ToString(serverProp?.GetValue(client)) + " " + Address(peer) + ", ping " + peer.RoundTripTime + " ms";
         }
 
         internal static string Describe(NetworkRunner runner, float now)

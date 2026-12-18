@@ -89,6 +89,7 @@ namespace WildWoodsSmoothNet
             Part("author", () => AddAuthor(template, content));
             Part("overlay", () => AddSwitch(template, content, "setOverlay", () => Plugin.OverlayShow.Value, v => Plugin.OverlayShow.Value = v));
             if (dropdown != null && !(SteamLink.Broken && Plugin.RoomBroken)) Part("connection", () => AddConnection(dropdown, content));
+            if (!RoomList.Broken) Part("rooms", () => AddSwitch(template, content, "setRooms", () => Plugin.ShowRoomList.Value, v => Plugin.ShowRoomList.Value = v));
             if (Plugin.ItemsReady)
             {
                 Part("items", () => AddSwitch(template, content, "setItems", () => Plugin.PredictPickup.Value || Plugin.PredictThrow.Value, v =>
@@ -116,14 +117,14 @@ namespace WildWoodsSmoothNet
             Plugin.Log.LogInfo("Options added to the Network settings, scene " + template.scene.name);
         }
 
-        private static void Part(string name, Action add)
+        internal static void Part(string name, Action add)
         {
             try { add(); }
             catch (Exception e) { Plugin.Log.LogError("Settings, " + name + ": " + e); }
         }
 
         // Copied under a disabled parent: the copy must not wake up before the game's own saving is off it
-        private static void Copy(GameObject template, Transform parent, string name, Action<GameObject> change)
+        internal static GameObject Copy(GameObject template, Transform parent, string name, Action<GameObject> change)
         {
             var holder = new GameObject("SmoothNetHolder");
             holder.SetActive(false);
@@ -135,6 +136,7 @@ namespace WildWoodsSmoothNet
                 change(copy);
                 copy.SetActive(true);
                 copy.transform.SetParent(parent, false);
+                return copy;
             }
             finally
             {
