@@ -4,6 +4,8 @@
 
 Проверял на версии игры 0.7.0.
 
+В Releases пока лежит 0.4.0. В исходниках уже 0.9.0, она ещё тестируется, про неё написано ниже отдельно.
+
 ## Что было не так
 
 Игра на Photon Fusion и сначала пытается соединить игроков напрямую. Для этого ей нужно узнать свой внешний адрес у STUN-серверов Google, а они у нас не отвечают. Поэтому прямое соединение не ставилось ни разу и вся игра шла через ретранслятор Photon в Амстердаме, отсюда лишний пинг.
@@ -20,7 +22,18 @@
 - поправки от хоста у клиента гасятся плавнее
 - раз в 10 секунд пишет в BepInEx\LogOutput.log пинг, тип связи и сколько было потерь и поправок
 
-Ставить надо обоим, и хосту, и тому, кто заходит. Если мод есть только у одного, игра не сломается, просто часть не заработает.
+Лучше ставить обоим, и хосту, и тому, кто заходит. Если мод есть только у одного, игра не сломается, просто часть не заработает.
+
+## Что нового в 0.9.0
+
+Готового архива пока нет, только исходники. Выложу, когда проверю всё с другом.
+
+- предметы у клиента берутся и бросаются сразу, без ожидания хоста. Решает всё равно хост, если откажет, предмет вернётся на место. Мод нужен только тому, кто заходит. В игре проверил, работает
+- честные попадания: хост проверяет удар клиента по тому месту, где враг был у клиента на экране. Нужен только хосту, в игре ещё не проверял
+- честные увороты: хост придерживает урон, пока клиент не увидит удар, но не дольше 0,15 секунды. Тоже нужен только хосту и тоже не проверен
+- игра через Steam, комната в Photon: сама игра идёт через Steam, а не напрямую или через ретранслятор. Включает тот, кто заходит, у хоста мод должен стоять. Если у хоста его нет, соединится как обычно
+- только Steam: комната создаётся совсем без Photon, друг заходит по приглашению Steam или по коду комнаты. Мод 0.9.0 нужен обоим, в поиске игр такой комнаты не видно. Комната создаётся, но игру через Steam с другом я ещё не проверял
+- всё это включается прямо в игре, в настройках на вкладке Сеть. По умолчанию соединение обычное
 
 ## Установка
 
@@ -36,9 +49,11 @@
 
 ## Если выкидывает из лобби через 3-20 секунд
 
-Это мод не лечит, но причину я нашёл. Под каждую комнату Photon сам выбирает игровой сервер. Когда я создаю лобби сам, всегда попадается адрес 80.93.214.x, а в быстром поиске бывают и другие, потому что там заходишь в чужую комнату. Часть серверов из 80.93.214.x у нас режется где-то у провайдера: на любой поток проходит ровно 12 ответов, дальше тишина, и игра отваливается по таймауту. Соседние серверы при этом работают, поэтому кажется, что вылетает случайно. В надписи мода видно, на каком сервере сейчас комната.
+Версия 0.4.0 это не лечит, но причину я нашёл. Под каждую комнату Photon сам выбирает игровой сервер. Когда я создаю лобби сам, всегда попадается адрес 80.93.214.x, а в быстром поиске бывают и другие, потому что там заходишь в чужую комнату. Часть серверов из 80.93.214.x у нас режется где-то у провайдера: на любой поток проходит ровно 12 ответов, дальше тишина, и игра отваливается по таймауту. Соседние серверы при этом работают, поэтому кажется, что вылетает случайно. В надписи мода видно, на каком сервере сейчас комната.
 
 Помогло пустить 80.93.214.0/24 (хватит только UDP) через VPN, если роутер или VPN-клиент умеет маршрутизировать отдельные адреса. Весь трафик игры через VPN гнать не нужно, пинг станет хуже.
+
+В 0.9.0 должен помочь ещё режим только Steam, в нём серверов Photon нет совсем. Но это для игры с другом, в быстром поиске всё по-прежнему.
 
 ## Сборка
 
@@ -52,10 +67,12 @@
 
 ## Что дальше
 
-Сейчас у клиента предметы берутся и бросаются с задержкой на пинг до хоста, потому что это игра целиком считает на хосте. Хочу сделать, чтобы клиент сразу показывал бросок у себя, а хост потом подтверждал.
+Сначала проверить с другом игру через Steam, попадания и увороты и выложить 0.9.0. Потом хочу убрать задержку, когда клиент кладёт предмет или берёт его из хранилища, и сделать, чтобы враги у клиента отлетали от удара сразу.
 
 ## In English
 
-A mod for Wild Woods co-op. The game asks Google STUN servers for the public address before connecting players directly, and in some countries (Russia at least) they don't answer, so the game always falls back to the Photon relay. The mod swaps them for working STUN servers, stops a remote character when its input is lost instead of walking it on, lets the host accept the client's own position when it is plausible, smooths corrections and shows connection type, ping and the Photon server in the top left corner (F9 hides it, the text follows the game language). Both players need it. Unpack the zip from Releases into the game folder, BepInEx 5.4.23.6 is included.
+A mod for Wild Woods co-op. The game asks Google STUN servers for the public address before connecting players directly, and in some countries (Russia at least) they don't answer, so the game always falls back to the Photon relay. The mod swaps them for working STUN servers, stops a remote character when its input is lost instead of walking it on, lets the host accept the client's own position when it is plausible, smooths corrections and shows connection type, ping and the Photon server in the top left corner (F9 hides it, the text follows the game language). It's best when both players have it. Unpack the zip from Releases into the game folder, BepInEx 5.4.23.6 is included.
+
+Releases still has 0.4.0. The source is already at 0.9.0, which is being tested: instant pickup and throw for the client, fair hits and dodges on the host, playing through Steam instead of Photon, and all the options in the game's Network settings.
 
 BepInEx is distributed under LGPL-2.1, its source is at https://github.com/BepInEx/BepInEx.
