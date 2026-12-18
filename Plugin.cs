@@ -25,7 +25,7 @@ namespace WildWoodsSmoothNet
         SteamOnly
     }
 
-    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.11.1")]
+    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.11.2")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
