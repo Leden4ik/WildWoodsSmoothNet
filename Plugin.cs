@@ -18,7 +18,14 @@ using UnityEngine;
 
 namespace WildWoodsSmoothNet
 {
-    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.8.1")]
+    internal enum Connection
+    {
+        Usual,
+        SteamTraffic,
+        SteamOnly
+    }
+
+    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.9.0")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -43,10 +50,11 @@ namespace WildWoodsSmoothNet
         internal static ConfigEntry<bool> FairHits;
         internal static ConfigEntry<bool> FairDodge;
         internal static ConfigEntry<float> DodgeMaxSeconds;
-        internal static ConfigEntry<bool> SteamUse;
+        internal static ConfigEntry<Connection> SteamMode;
 
         // Values the patched KCC code reads
         internal static bool ItemsReady;
+        internal static bool RoomBroken;
         internal static float CurRate = 20f;
         internal static float CurSnapSqr = 4f;
 
@@ -93,8 +101,13 @@ namespace WildWoodsSmoothNet
             DodgeMaxSeconds = Config.Bind("Hits", "DodgeMaxSeconds", 0.15f,
                 "Longest time to hold damage, in seconds, at most 0.3");
 
-            SteamUse = Config.Bind("Steam", "Use", false,
-                "Play through Steam instead of a direct connection or the Photon relay. The room is still made in Photon. The one who joins turns it on, the host needs the mod too. Without an answer from Steam the game connects as usual");
+            // Before 0.9.0 this was a simple switch
+            ConfigEntry<bool> old = Config.Bind("Steam", "Use", false);
+            bool oldOn = old.Value;
+            Config.Remove(old.Definition);
+            SteamMode = Config.Bind("Steam", "Connection", Connection.Usual,
+                "Usual: as in the game. SteamTraffic: the room is made in Photon, the game itself goes through Steam; the one who joins turns it on, the host needs the mod too, without an answer from Steam the game connects as usual. SteamOnly: the room you create does without Photon, friends with the mod come by a Steam invitation or by the code");
+            if (oldOn) SteamMode.Value = Connection.SteamTraffic;
 
             StunFix.Apply();
             ApplySmoothing();
@@ -137,7 +150,17 @@ namespace WildWoodsSmoothNet
             ok += PatchGroup(h, typeof(FairDodge), dodgePatches, () => WildWoodsSmoothNet.FairDodge.Broken = true);
             Type[] steamPatches = { typeof(SteamSocketPatch), typeof(SteamStartPatch), typeof(SteamConnectPatch), typeof(SteamCloudLostPatch) };
             ok += PatchGroup(h, typeof(SteamHooks), steamPatches, () => SteamLink.Broken = true);
-            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length} patches applied");
+            Type[] roomPatches =
+            {
+                typeof(RoomButtonPatch), typeof(RoomStartPatch), typeof(RoomSocketPatch), typeof(RoomOpenPatch), typeof(RoomVisiblePatch), typeof(RoomPropertiesPatch)
+            };
+            ok += PatchGroup(h, typeof(RoomHooks), roomPatches, () => RoomBroken = true);
+            if (!RoomBroken)
+            {
+                RoomHooks.InviteRegionFixed = TryPatch(h, typeof(InviteRegionPatch)) == 1;
+                if (RoomHooks.InviteRegionFixed) ok++;
+            }
+            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length + roomPatches.Length + 1} patches applied");
             Menu.Init();
         }
 
@@ -193,6 +216,7 @@ namespace WildWoodsSmoothNet
         {
             Diag.Tick(DiagInterval.Value, DiagEnabled.Value);
             SteamLink.Update();
+            SteamRoom.Update();
             Overlay.Update();
             UpdateItems();
         }
@@ -435,8 +459,8 @@ namespace WildWoodsSmoothNet
             {
             }
             float tickRate = runner.DeltaTime > 0f ? 1f / runner.DeltaTime : 0f;
-            string common = Lang.F("regionNat", string.IsNullOrEmpty(region) ? "?" : region, Diag.NatName(runner))
-                + "\n" + PhotonInfo.Describe(runner, now)
+            string common = (SteamRoom.Is(runner) ? Lang.T("roomSteam")
+                    : Lang.F("regionNat", string.IsNullOrEmpty(region) ? "?" : region, Diag.NatName(runner)) + "\n" + PhotonInfo.Describe(runner, now))
                 + "\n" + Lang.F("tick", tickRate.ToString("F0"), fps.ToString("F0"));
             string window = Diag.WindowSeconds.ToString("F0");
             var sb = new System.Text.StringBuilder();
@@ -863,7 +887,7 @@ namespace WildWoodsSmoothNet
                     "[client] tick {0:F0} Hz, link to host {1}, ping {2:F0} ms, NAT {6}, corrections from host {3}, snapped {4}, largest {5:F2} m, {7}",
                     tickRate, conn, rtt, corrections, bigCorrections, maxError, NatName(runner, true), !Plugin.ItemsReady || Items.Broken ? "item prediction off" : Items.TakeLog()));
             }
-            string steam = log ? SteamLink.TakeLog() : null;
+            string steam = log ? SteamRoom.TakeLog() ?? SteamLink.TakeLog() : null;
             if (steam != null) Plugin.Log.LogInfo(steam);
             ShownCorrections = corrections;
             ShownBigCorrections = bigCorrections;
@@ -903,6 +927,7 @@ namespace WildWoodsSmoothNet
         {
             try
             {
+                if (SteamRoom.Is(runner)) return Lang.T("steam", english) + " (" + SteamRoom.Way(runner, p) + ")";
                 ConnectionType t = runner.GetPlayerConnectionType(p);
                 return ConnName(runner, t, english, t == ConnectionType.Relayed ? runner.GetPlayerActorId(p) ?? -1 : -1);
             }
@@ -914,6 +939,7 @@ namespace WildWoodsSmoothNet
 
         internal static string ConnName(NetworkRunner runner, ConnectionType t, bool english = false, int actor = -1)
         {
+            if (SteamRoom.Is(runner)) return Lang.T("steam", english) + " (" + SteamRoom.Way(runner, runner.LocalPlayer) + ")";
             if (t == ConnectionType.Relayed)
             {
                 if (runner.IsClient) actor = SteamLink.HostActor;

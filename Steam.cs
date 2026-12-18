@@ -82,7 +82,7 @@ namespace WildWoodsSmoothNet
 
         internal static double Now => clock.Elapsed.TotalSeconds;
 
-        internal static bool Want => !Broken && Plugin.SteamUse.Value;
+        internal static bool Want => !Broken && Plugin.SteamMode.Value != Connection.Usual;
 
         private SteamLink(INetSocket inner, bool isHost, ulong me)
         {
@@ -94,16 +94,13 @@ namespace WildWoodsSmoothNet
         // Also with the option off: the one who joins decides, the host only has to answer
         internal static INetSocket Wrap(INetSocket inner, NetworkRunner runner)
         {
-            if (Broken || inner == null || (runner.GameMode != GameMode.Host && runner.GameMode != GameMode.Client))
+            if (Broken || inner == null || inner is SteamRoom || (runner.GameMode != GameMode.Host && runner.GameMode != GameMode.Client)
+                || !Prepare(out ulong id))
             {
                 return inner;
             }
-            ulong id;
             try
             {
-                id = SteamUser.GetSteamID().m_SteamID;
-                CheckLayout();
-                SteamNetworkingUtils.InitRelayNetworkAccess();
                 if (onRequest == null) onRequest = Callback<SteamNetworkingMessagesSessionRequest_t>.Create(OnSessionRequest);
             }
             catch (Exception e)
@@ -111,9 +108,25 @@ namespace WildWoodsSmoothNet
                 Plugin.Log.LogWarning("Steam link is not available: " + e.Message);
                 return inner;
             }
-            if (id == 0) return inner;
             Current = new SteamLink(inner, runner.GameMode == GameMode.Host, id);
             return Current;
+        }
+
+        internal static bool Prepare(out ulong id)
+        {
+            id = 0;
+            try
+            {
+                id = SteamUser.GetSteamID().m_SteamID;
+                CheckLayout();
+                SteamNetworkingUtils.InitRelayNetworkAccess();
+                return id != 0;
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning("Steam is not available: " + e.Message);
+                return false;
+            }
         }
 
         private static void CheckLayout()
@@ -251,7 +264,9 @@ namespace WildWoodsSmoothNet
             if (bySteam.TryGetValue(p.Steam, out Peer other) && other == p) bySteam.Remove(p.Steam);
         }
 
-        private static void CloseLater(Peer p, double seconds)
+        internal static void KeepOpen(ulong steam) => closing.Remove(steam);
+
+        internal static void CloseLater(Peer p, double seconds)
         {
             closing[p.Steam] = new KeyValuePair<double, SteamNetworkingIdentity>(Now + seconds, p.Id);
         }
@@ -516,7 +531,7 @@ namespace WildWoodsSmoothNet
 
         // ---- What to show ----
 
-        private static string Route(Peer p)
+        internal static string Route(Peer p)
         {
             if (Now < p.NextRoute) return p.Route;
             p.NextRoute = Now + 1;
@@ -560,7 +575,11 @@ namespace WildWoodsSmoothNet
         // P2P or the name of the Steam relay
         internal static string Way(int actor)
         {
-            if (Current == null || !Current.peers.TryGetValue(actor, out Peer p)) return "";
+            return Current == null || !Current.peers.TryGetValue(actor, out Peer p) ? "" : Way(p);
+        }
+
+        internal static string Way(Peer p)
+        {
             string r = Route(p);
             int comma = r.IndexOf(',');
             return comma > 0 ? r.Substring(0, comma) : r;
