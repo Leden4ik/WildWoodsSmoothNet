@@ -110,6 +110,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "symmetric, P2P unlikely",
                 ["natUdp"] = "UDP blocked",
                 ["natInvalid"] = "unknown (STUN didn't answer)",
+                ["setOverlay"] = "Show connection and ping",
+                ["setItems"] = "Instant pickup and throw",
+                ["setSmooth"] = "Smooth network movement",
+                ["setHits"] = "Fair hits and dodges (host)",
             },
             ["ru"] = new Dictionary<string, string>
             {
@@ -141,6 +145,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "симметричный, P2P вряд ли",
                 ["natUdp"] = "UDP закрыт",
                 ["natInvalid"] = "не определён (STUN не ответил)",
+                ["setOverlay"] = "Показывать связь и пинг",
+                ["setItems"] = "Мгновенный подбор и бросок",
+                ["setSmooth"] = "Плавное движение по сети",
+                ["setHits"] = "Честные попадания и увороты (хост)",
             },
             ["uk"] = new Dictionary<string, string>
             {
@@ -172,6 +180,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "симетричний, P2P навряд чи",
                 ["natUdp"] = "UDP закрито",
                 ["natInvalid"] = "не визначено (STUN не відповів)",
+                ["setOverlay"] = "Показувати зв'язок і пінг",
+                ["setItems"] = "Миттєвий підбір і кидок",
+                ["setSmooth"] = "Плавний рух у мережі",
+                ["setHits"] = "Чесні влучання й ухилення (хост)",
             },
             ["de"] = new Dictionary<string, string>
             {
@@ -203,6 +215,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "symmetrisch, P2P unwahrscheinlich",
                 ["natUdp"] = "UDP blockiert",
                 ["natInvalid"] = "unbekannt (STUN antwortet nicht)",
+                ["setOverlay"] = "Verbindung und Ping anzeigen",
+                ["setItems"] = "Sofort aufheben und werfen",
+                ["setSmooth"] = "Flüssige Bewegung im Netz",
+                ["setHits"] = "Faire Treffer und Ausweichen (Host)",
             },
             ["fr"] = new Dictionary<string, string>
             {
@@ -234,6 +250,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "symétrique, P2P peu probable",
                 ["natUdp"] = "UDP bloqué",
                 ["natInvalid"] = "inconnu (STUN sans réponse)",
+                ["setOverlay"] = "Afficher connexion et ping",
+                ["setItems"] = "Ramassage et lancer immédiats",
+                ["setSmooth"] = "Déplacements réseau fluides",
+                ["setHits"] = "Touches et esquives justes (hôte)",
             },
             ["es"] = new Dictionary<string, string>
             {
@@ -265,6 +285,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "simétrico, P2P poco probable",
                 ["natUdp"] = "UDP bloqueado",
                 ["natInvalid"] = "desconocido (STUN no respondió)",
+                ["setOverlay"] = "Mostrar conexión y ping",
+                ["setItems"] = "Recoger y lanzar al instante",
+                ["setSmooth"] = "Movimiento en red fluido",
+                ["setHits"] = "Golpes y esquivas justos (anfitrión)",
             },
             ["pt"] = new Dictionary<string, string>
             {
@@ -296,6 +320,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "simétrico, P2P improvável",
                 ["natUdp"] = "UDP bloqueado",
                 ["natInvalid"] = "desconhecido (STUN não respondeu)",
+                ["setOverlay"] = "Mostrar conexão e ping",
+                ["setItems"] = "Pegar e arremessar na hora",
+                ["setSmooth"] = "Movimento suave em rede",
+                ["setHits"] = "Acertos e esquivas justos (host)",
             },
             ["it"] = new Dictionary<string, string>
             {
@@ -327,6 +355,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "simmetrico, P2P improbabile",
                 ["natUdp"] = "UDP bloccato",
                 ["natInvalid"] = "sconosciuto (STUN non risponde)",
+                ["setOverlay"] = "Mostra connessione e ping",
+                ["setItems"] = "Raccolta e lancio immediati",
+                ["setSmooth"] = "Movimento di rete fluido",
+                ["setHits"] = "Colpi e schivate equi (host)",
             },
             ["pl"] = new Dictionary<string, string>
             {
@@ -358,6 +390,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "symetryczny, P2P mało prawdopodobne",
                 ["natUdp"] = "UDP zablokowane",
                 ["natInvalid"] = "nieznany (STUN nie odpowiedział)",
+                ["setOverlay"] = "Pokaż połączenie i ping",
+                ["setItems"] = "Natychmiastowe podnoszenie i rzut",
+                ["setSmooth"] = "Płynny ruch w sieci",
+                ["setHits"] = "Uczciwe trafienia i uniki (host)",
             },
             ["cs"] = new Dictionary<string, string>
             {
@@ -389,6 +425,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "symetrický, P2P nepravděpodobné",
                 ["natUdp"] = "UDP blokováno",
                 ["natInvalid"] = "neznámý (STUN neodpověděl)",
+                ["setOverlay"] = "Zobrazit spojení a ping",
+                ["setItems"] = "Okamžité sebrání a hod",
+                ["setSmooth"] = "Plynulý pohyb po síti",
+                ["setHits"] = "Férové zásahy a úhyby (hostitel)",
             },
             ["hu"] = new Dictionary<string, string>
             {
@@ -420,6 +460,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "szimmetrikus, P2P valószínűtlen",
                 ["natUdp"] = "UDP tiltva",
                 ["natInvalid"] = "ismeretlen (STUN nem válaszolt)",
+                ["setOverlay"] = "Kapcsolat és ping mutatása",
+                ["setItems"] = "Azonnali felvétel és dobás",
+                ["setSmooth"] = "Sima hálózati mozgás",
+                ["setHits"] = "Igazságos találat és kitérés (host)",
             },
             ["tr"] = new Dictionary<string, string>
             {
@@ -451,6 +495,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "simetrik, P2P zor",
                 ["natUdp"] = "UDP engelli",
                 ["natInvalid"] = "bilinmiyor (STUN yanıt vermedi)",
+                ["setOverlay"] = "Bağlantı ve ping göster",
+                ["setItems"] = "Anında alma ve atma",
+                ["setSmooth"] = "Akıcı ağ hareketi",
+                ["setHits"] = "Adil isabet ve kaçınma (ev sahibi)",
             },
             ["ja"] = new Dictionary<string, string>
             {
@@ -482,6 +530,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "対称型、P2Pは困難",
                 ["natUdp"] = "UDPブロック",
                 ["natInvalid"] = "不明 (STUN応答なし)",
+                ["setOverlay"] = "接続とpingを表示",
+                ["setItems"] = "拾う・投げるを即時表示",
+                ["setSmooth"] = "ネットワーク移動を滑らかに",
+                ["setHits"] = "公平な命中と回避（ホスト）",
             },
             ["ko"] = new Dictionary<string, string>
             {
@@ -513,6 +565,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "대칭형, P2P 어려움",
                 ["natUdp"] = "UDP 차단됨",
                 ["natInvalid"] = "알 수 없음 (STUN 응답 없음)",
+                ["setOverlay"] = "연결 상태와 핑 표시",
+                ["setItems"] = "줍기와 던지기 즉시 표시",
+                ["setSmooth"] = "부드러운 네트워크 이동",
+                ["setHits"] = "공정한 명중과 회피 (호스트)",
             },
             ["zh-Hans"] = new Dictionary<string, string>
             {
@@ -544,6 +600,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "对称型，难以 P2P",
                 ["natUdp"] = "UDP 被阻止",
                 ["natInvalid"] = "未知 (STUN 无响应)",
+                ["setOverlay"] = "显示连接和延迟",
+                ["setItems"] = "即时拾取和投掷",
+                ["setSmooth"] = "平滑网络移动",
+                ["setHits"] = "公平的命中与闪避（主机）",
             },
             ["zh-Hant"] = new Dictionary<string, string>
             {
@@ -575,6 +635,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "對稱型，難以 P2P",
                 ["natUdp"] = "UDP 被封鎖",
                 ["natInvalid"] = "未知 (STUN 無回應)",
+                ["setOverlay"] = "顯示連線和延遲",
+                ["setItems"] = "即時拾取和投擲",
+                ["setSmooth"] = "平滑網路移動",
+                ["setHits"] = "公平的命中與閃避（主機）",
             },
             ["th"] = new Dictionary<string, string>
             {
@@ -606,6 +670,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "แบบสมมาตร, P2P ยาก",
                 ["natUdp"] = "UDP ถูกบล็อก",
                 ["natInvalid"] = "ไม่ทราบ (STUN ไม่ตอบ)",
+                ["setOverlay"] = "แสดงการเชื่อมต่อและปิง",
+                ["setItems"] = "เก็บและขว้างทันที",
+                ["setSmooth"] = "การเคลื่อนที่ผ่านเน็ตลื่นไหล",
+                ["setHits"] = "การโจมตีและหลบที่ยุติธรรม (โฮสต์)",
             },
             ["hi"] = new Dictionary<string, string>
             {
@@ -637,6 +705,10 @@ namespace WildWoodsSmoothNet
                 ["natSym"] = "सिमेट्रिक, P2P मुश्किल",
                 ["natUdp"] = "UDP बंद",
                 ["natInvalid"] = "अज्ञात (STUN ने जवाब नहीं दिया)",
+                ["setOverlay"] = "कनेक्शन और पिंग दिखाएँ",
+                ["setItems"] = "तुरंत उठाना और फेंकना",
+                ["setSmooth"] = "नेटवर्क पर सहज गति",
+                ["setHits"] = "निष्पक्ष वार और बचाव (होस्ट)",
             },
         };
     }
