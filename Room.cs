@@ -668,6 +668,8 @@ namespace WildWoodsSmoothNet
 
         internal static bool Is(NetworkRunner runner) => Current != null && Current.Runner == runner;
 
+        internal static bool DirectToHost => Current != null && !Current.isHost && Current.byActor.TryGetValue(1, out SteamLink.Peer p) && SteamLink.Way(p) == "P2P";
+
         internal static string Way(NetworkRunner runner, PlayerRef player)
         {
             SteamRoom room = Current;

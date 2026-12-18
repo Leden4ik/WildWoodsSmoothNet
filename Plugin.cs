@@ -25,7 +25,7 @@ namespace WildWoodsSmoothNet
         SteamOnly
     }
 
-    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.9.0")]
+    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.9.2")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -217,6 +217,7 @@ namespace WildWoodsSmoothNet
             Diag.Tick(DiagInterval.Value, DiagEnabled.Value);
             SteamLink.Update();
             SteamRoom.Update();
+            PredictionLead.Update();
             Overlay.Update();
             UpdateItems();
         }
@@ -616,9 +617,67 @@ namespace WildWoodsSmoothNet
             {
                 return;
             }
-            v.clampedPosition = kcc.FixedData.TargetPosition;
+            Vector3 pos = kcc.FixedData.TargetPosition;
+            if (!PositionEcho.MaySend(gameNetworkPlayer, kcc, pos))
+            {
+                Diag.HeldPositions++;
+                return;
+            }
+            v.clampedPosition = pos;
             v.screenBoundaryNormal = new Vector3(Game.MarkA, Game.MarkB, 0f);
             data[idx] = v;
+        }
+    }
+
+    // The host takes our position, we take the host's state, and between the two there is always a delay.
+    // One push from the host would go round forever: the host returns to a position we sent before we knew about the push,
+    // we return to the state with the push. So after a correction we send no position until the old ones have come back.
+    internal static class PositionEcho
+    {
+        private const float Same = 0.02f;
+
+        private sealed class Sent
+        {
+            public GameNetworkPlayer Player;
+            public int Tick;
+            public Vector3 Position;
+            public int QuietUntil;
+        }
+
+        private static readonly Sent[] all = new Sent[256];
+
+        internal static bool MaySend(GameNetworkPlayer player, KCC kcc, Vector3 pos)
+        {
+            int tick = player.Runner.Tick.Raw;
+            int ahead = PredictionLead.Ticks(player.Runner);
+            Sent s = all[player.CharacterIndex];
+            if (s == null || s.Player != player) all[player.CharacterIndex] = s = new Sent { Player = player };
+            // The input of the previous tick was filled from the end of the tick before it, by now that one may have been simulated again
+            KCCData then = s.Tick == tick - 1 ? kcc.GetHistory(tick - 2) : null;
+            if (then == null || (then.TargetPosition - s.Position).sqrMagnitude > Same * Same) s.QuietUntil = tick + ahead + 2;
+            s.Tick = tick;
+            s.Position = pos;
+            return tick > s.QuietUntil;
+        }
+    }
+
+    // Fusion takes any address without an IP for a Photon relay and keeps twice the time reserve.
+    // Our direct Steam connection has such an address too, but the reserve only makes prediction errors larger there.
+    internal static class PredictionLead
+    {
+        private static readonly float relay = Simulation.RELAY_SLACK;
+
+        internal static void Update()
+        {
+            float want = SteamRoom.DirectToHost || SteamLink.DirectToHost ? 1f : relay;
+            if (Simulation.RELAY_SLACK != want) Simulation.RELAY_SLACK = want;
+        }
+
+        // How many ticks our own character is ahead of the last state from the host
+        internal static int Ticks(NetworkRunner runner)
+        {
+            SimulationSnapshot state = runner.Simulation?.LatestServerState;
+            return state == null ? 10 : Mathf.Clamp(runner.Tick.Raw - state.Tick.Raw, 1, 60);
         }
     }
 
@@ -802,6 +861,9 @@ namespace WildWoodsSmoothNet
         private static int bigCorrections;
         private static float maxError;
 
+        // Ticks our own position was not sent because of a correction
+        internal static int HeldPositions;
+
         internal static int ShownCorrections;
         internal static int ShownBigCorrections;
         internal static float ShownMaxError;
@@ -884,9 +946,11 @@ namespace WildWoodsSmoothNet
                 string conn = ConnName(runner, runner.CurrentConnectionType, true);
                 double rtt = Rtt(runner, runner.LocalPlayer);
                 if (log) Plugin.Log.LogInfo(string.Format(
-                    "[client] tick {0:F0} Hz, link to host {1}, ping {2:F0} ms, NAT {6}, corrections from host {3}, snapped {4}, largest {5:F2} m, {7}",
-                    tickRate, conn, rtt, corrections, bigCorrections, maxError, NatName(runner, true), !Plugin.ItemsReady || Items.Broken ? "item prediction off" : Items.TakeLog()));
+                    "[client] tick {0:F0} Hz, link to host {1}, ping {2:F0} ms, NAT {6}, corrections from host {3}, snapped {4}, largest {5:F2} m, ahead of the host {8} ticks, position held back {9} ticks, {7}",
+                    tickRate, conn, rtt, corrections, bigCorrections, maxError, NatName(runner, true), !Plugin.ItemsReady || Items.Broken ? "item prediction off" : Items.TakeLog(),
+                    PredictionLead.Ticks(runner), HeldPositions));
             }
+            HeldPositions = 0;
             string steam = log ? SteamRoom.TakeLog() ?? SteamLink.TakeLog() : null;
             if (steam != null) Plugin.Log.LogInfo(steam);
             ShownCorrections = corrections;

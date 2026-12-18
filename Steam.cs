@@ -598,6 +598,15 @@ namespace WildWoodsSmoothNet
             }
         }
 
+        internal static bool DirectToHost
+        {
+            get
+            {
+                int host = HostActor;
+                return host >= 0 && IsUsed(host) && Way(host) == "P2P";
+            }
+        }
+
         internal static bool AnyUsed
         {
             get
@@ -619,7 +628,9 @@ namespace WildWoodsSmoothNet
             {
                 if (!Want || s.silenceLogged) return null;
                 s.silenceLogged = true;
-                return "Steam link: not used, no other player with the mod";
+                return s.isHost
+                    ? "Steam link: not used, nobody who has joined asks for it (the option is off or there is no mod)"
+                    : "Steam link: not used, the host has not answered (no mod or an old version)";
             }
             s.silenceLogged = false;
             string text = "Steam link: sent " + s.sent + ", received " + s.received + ", failed " + s.sendFailed;
@@ -653,9 +664,49 @@ namespace WildWoodsSmoothNet
 
         internal static void SetCloudGone(object cloud) => setCloudGone.Invoke(cloud, new object[] { true });
 
+        private static NetworkRunner lostRunner;
+        private static int lost;
+        private static double nextLostLog;
+
+        // Reconnecting to a server that does not answer fails every few seconds, one line in five minutes is enough
         internal static void OnCloudLost(NetworkRunner runner, ShutdownReason reason, bool reconnecting)
         {
-            Plugin.Log.LogWarning("Photon room lost (" + reason + "), the game goes on, " + (reconnecting ? "reconnecting to the room" : "nobody new can join"));
+            if (lostRunner != runner)
+            {
+                lostRunner = runner;
+                lost = 0;
+                nextLostLog = 0;
+            }
+            lost++;
+            if (reconnecting && SteamLink.Now < nextLostLog) return;
+            nextLostLog = SteamLink.Now + 300;
+            Plugin.Log.LogWarning("Photon room lost (" + reason + "), " + lost + " times so far, the game goes on, "
+                + (reconnecting ? "reconnecting to the room" : "nobody new can join"));
+        }
+
+        // Those who have been through one loss stay: when the last friend leaves, the host must not be thrown out of the run
+        internal static bool GoesOn(NetworkRunner runner)
+        {
+            try
+            {
+                return runner != null && (lostRunner == runner || HasDirect(runner));
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError("Photon room lost, the game decides itself: " + e);
+                return false;
+            }
+        }
+
+        private static bool HasDirect(NetworkRunner runner)
+        {
+            if (runner.IsShutdown || !runner.IsRunning) return false;
+            if (!runner.IsServer) return runner.CurrentConnectionType == ConnectionType.Direct;
+            foreach (PlayerRef player in runner.ActivePlayers)
+            {
+                if (player != runner.LocalPlayer && runner.GetPlayerConnectionType(player) == ConnectionType.Direct) return true;
+            }
+            return false;
         }
     }
 
@@ -670,7 +721,7 @@ namespace WildWoodsSmoothNet
     }
 
     // Fusion can go on without its cloud, but only when the game asks for it, and this one does not.
-    // Only with the Steam option on: the game as it is must not change.
+    // With the usual connection SteamCloudLostPatch lets it only when somebody is connected directly.
     [HarmonyPatch(typeof(NetworkRunner), "StartGame")]
     internal static class SteamStartPatch
     {
@@ -678,7 +729,7 @@ namespace WildWoodsSmoothNet
 
         private static void Prefix()
         {
-            if (SteamLink.Want)
+            if (!SteamLink.Broken)
             {
                 if (NetworkRunner.CloudConnectionLost == null) NetworkRunner.CloudConnectionLost = handler;
             }
@@ -723,15 +774,20 @@ namespace WildWoodsSmoothNet
         }
     }
 
-    // The room in Photon is gone while the game runs through Steam: keep playing
+    // The room in Photon is gone while the game runs through Steam or directly: keep playing
     [HarmonyPatch]
     internal static class SteamCloudLostPatch
     {
         private static MethodBase TargetMethod() => AccessTools.DeclaredMethod(SteamHooks.Cloud, "HandlePhotonCloudDisconnect");
 
+        // Everybody goes through the Photon relay or the room is empty: as in the game, there is nothing to save
+        private static bool Prefix(object __instance) => SteamLink.Want || SteamHooks.GoesOn(SteamHooks.Runner(__instance));
+
         private static void Postfix(object __instance, ShutdownReason __0, ref bool __result)
         {
-            if (__result || !SteamLink.AnyUsed) return;
+            if (__result) return;
+            bool steam = SteamLink.AnyUsed;
+            if (!steam && (SteamLink.Broken || __0 == ShutdownReason.DisconnectedByPluginLogic || !SteamHooks.GoesOn(SteamHooks.Runner(__instance)))) return;
             if (__0 != ShutdownReason.PhotonCloudTimeout && __0 != ShutdownReason.DisconnectedByPluginLogic
                 && __0 != ShutdownReason.GameNotFound && __0 != ShutdownReason.Error) return;
             NetworkRunner runner = SteamHooks.Runner(__instance);
