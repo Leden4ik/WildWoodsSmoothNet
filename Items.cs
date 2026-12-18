@@ -218,7 +218,8 @@ namespace WildWoodsSmoothNet
             int n = 0;
             foreach (var p in picks.Values)
             {
-                if (p.Inventory == inv && !p.Item.IsCollected) n++;
+                // The item can be gone already, its networked fields must not be read then
+                if (p.Inventory == inv && Alive(p.Item) && !p.Item.IsCollected) n++;
             }
             return n;
         }
@@ -582,14 +583,37 @@ namespace WildWoodsSmoothNet
             if (picks.Count == 0 && flights.Count == 0 && soundPlayed.Count > 32) soundPlayed.Clear();
         }
 
-        // A prediction must never break the game's own code
+        // A prediction must never break the game's own code. One failure drops what is in progress, repeated ones switch the part off.
         internal static void Guard(string where, Exception e)
         {
-            Plugin.Log.LogError("Items, " + where + ", switched off: " + e);
-            Broken = true;
+            failures++;
+            Broken = failures >= 5;
+            Plugin.Log.LogError("Items, " + where + (Broken ? ", switched off: " : ", started over: ") + e);
+            foreach (var p in picks.Values) PutBack(p.Item);
+            foreach (var f in flights.Values)
+            {
+                try { ClearLocalCurve(f.Item); }
+                catch { }
+                PutBack(f.Collectable);
+            }
             picks.Clear();
             flights.Clear();
         }
+
+        private static void PutBack(Collectable item)
+        {
+            try
+            {
+                if (!Alive(item)) return;
+                UpdateParenting(item);
+                UpdateLocalPosition(item);
+            }
+            catch
+            {
+            }
+        }
+
+        private static int failures;
 
         internal static bool Broken;
 

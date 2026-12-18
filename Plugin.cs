@@ -18,7 +18,7 @@ using UnityEngine;
 
 namespace WildWoodsSmoothNet
 {
-    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.7.1")]
+    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.8.1")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -43,6 +43,7 @@ namespace WildWoodsSmoothNet
         internal static ConfigEntry<bool> FairHits;
         internal static ConfigEntry<bool> FairDodge;
         internal static ConfigEntry<float> DodgeMaxSeconds;
+        internal static ConfigEntry<bool> SteamUse;
 
         // Values the patched KCC code reads
         internal static bool ItemsReady;
@@ -92,6 +93,9 @@ namespace WildWoodsSmoothNet
             DodgeMaxSeconds = Config.Bind("Hits", "DodgeMaxSeconds", 0.15f,
                 "Longest time to hold damage, in seconds, at most 0.3");
 
+            SteamUse = Config.Bind("Steam", "Use", false,
+                "Play through Steam instead of a direct connection or the Photon relay. The room is still made in Photon. The one who joins turns it on, the host needs the mod too. Without an answer from Steam the game connects as usual");
+
             StunFix.Apply();
             ApplySmoothing();
             SmoothEnabled.SettingChanged += (s, e) => ApplySmoothing();
@@ -131,7 +135,9 @@ namespace WildWoodsSmoothNet
             Type[] dodgePatches = { typeof(DodgeTickPatch), typeof(DamageHoldPatch), typeof(KnockbackHoldPatch) };
             ok += PatchGroup(h, typeof(FairHits), hitPatches, () => WildWoodsSmoothNet.FairHits.Broken = true);
             ok += PatchGroup(h, typeof(FairDodge), dodgePatches, () => WildWoodsSmoothNet.FairDodge.Broken = true);
-            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length} patches applied");
+            Type[] steamPatches = { typeof(SteamSocketPatch), typeof(SteamStartPatch), typeof(SteamConnectPatch), typeof(SteamCloudLostPatch) };
+            ok += PatchGroup(h, typeof(SteamHooks), steamPatches, () => SteamLink.Broken = true);
+            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length} patches applied");
             Menu.Init();
         }
 
@@ -160,6 +166,7 @@ namespace WildWoodsSmoothNet
             catch (Exception e)
             {
                 Log.LogError(core.Name + " is off: " + e);
+                off();
                 return 0;
             }
             int ok = 0;
@@ -185,6 +192,7 @@ namespace WildWoodsSmoothNet
         private void Update()
         {
             Diag.Tick(DiagInterval.Value, DiagEnabled.Value);
+            SteamLink.Update();
             Overlay.Update();
             UpdateItems();
         }
@@ -453,6 +461,7 @@ namespace WildWoodsSmoothNet
                 return sb.ToString();
             }
             sb.Append(Lang.F("linkHost", Diag.ConnName(runner, runner.CurrentConnectionType), PingText(-1, Diag.Rtt(runner, runner.LocalPlayer), now)))
+                .Append(SteamLink.Want && SteamLink.Current != null && SteamLink.Current.HostHasNoMod ? "\n" + Lang.T("steamNoMod") : "")
                 .Append('\n').Append(common)
                 .Append('\n').Append(Lang.F("corrections", window, Diag.ShownCorrections));
             if (Diag.ShownCorrections > 0)
@@ -854,6 +863,8 @@ namespace WildWoodsSmoothNet
                     "[client] tick {0:F0} Hz, link to host {1}, ping {2:F0} ms, NAT {6}, corrections from host {3}, snapped {4}, largest {5:F2} m, {7}",
                     tickRate, conn, rtt, corrections, bigCorrections, maxError, NatName(runner, true), !Plugin.ItemsReady || Items.Broken ? "item prediction off" : Items.TakeLog()));
             }
+            string steam = log ? SteamLink.TakeLog() : null;
+            if (steam != null) Plugin.Log.LogInfo(steam);
             ShownCorrections = corrections;
             ShownBigCorrections = bigCorrections;
             ShownMaxError = maxError;
@@ -892,7 +903,8 @@ namespace WildWoodsSmoothNet
         {
             try
             {
-                return ConnName(runner, runner.GetPlayerConnectionType(p), english);
+                ConnectionType t = runner.GetPlayerConnectionType(p);
+                return ConnName(runner, t, english, t == ConnectionType.Relayed ? runner.GetPlayerActorId(p) ?? -1 : -1);
             }
             catch
             {
@@ -900,8 +912,13 @@ namespace WildWoodsSmoothNet
             }
         }
 
-        internal static string ConnName(NetworkRunner runner, ConnectionType t, bool english = false)
+        internal static string ConnName(NetworkRunner runner, ConnectionType t, bool english = false, int actor = -1)
         {
+            if (t == ConnectionType.Relayed)
+            {
+                if (runner.IsClient) actor = SteamLink.HostActor;
+                if (SteamLink.IsUsed(actor)) return Lang.T("steam", english) + " (" + SteamLink.Way(actor) + ")";
+            }
             switch (t)
             {
                 case ConnectionType.Direct: return Lang.T("direct", english);

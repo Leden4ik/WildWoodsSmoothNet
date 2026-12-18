@@ -61,6 +61,10 @@ namespace WildWoodsSmoothNet
                 if (child.name.StartsWith(Prefix)) return;
             }
             Add(template, content, "setOverlay", () => Plugin.OverlayShow.Value, v => Plugin.OverlayShow.Value = v);
+            if (!SteamLink.Broken)
+            {
+                Add(template, content, "setSteam", () => Plugin.SteamUse.Value, v => Plugin.SteamUse.Value = v);
+            }
             if (Plugin.ItemsReady)
             {
                 Add(template, content, "setItems", () => Plugin.PredictPickup.Value || Plugin.PredictThrow.Value, v =>
