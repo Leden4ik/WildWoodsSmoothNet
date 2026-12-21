@@ -55,10 +55,17 @@ namespace WildWoodsSmoothNet
                     // The game's codes are 5 characters long, the code of a Steam room is longer
                     foreach (var join in root.GetComponentsInChildren<UIJoinRoomName>(true))
                     {
-                        var field = join.GetComponent<TMP_InputField>();
-                        if (!Plugin.RoomBroken && field != null && field.characterLimit > 0)
+                        if (Plugin.RoomBroken) continue;
+                        var field = Traverse.Create(join).Field("inputField").GetValue<TMP_InputField>()
+                            ?? join.GetComponentInChildren<TMP_InputField>(true);
+                        if (field == null)
                         {
-                            field.characterLimit = Mathf.Max(field.characterLimit, SteamRoom.CodeLength);
+                            Plugin.Log.LogWarning("No room code field, a Steam room code may not fit");
+                        }
+                        else if (field.characterLimit > 0 && field.characterLimit < SteamRoom.CodeLength)
+                        {
+                            Plugin.Log.LogInfo("Room code field: " + field.characterLimit + " characters, now " + SteamRoom.CodeLength);
+                            field.characterLimit = SteamRoom.CodeLength;
                         }
                     }
                 }
@@ -89,6 +96,7 @@ namespace WildWoodsSmoothNet
             Part("author", () => AddAuthor(template, content));
             Part("overlay", () => AddSwitch(template, content, "setOverlay", () => Plugin.OverlayShow.Value, v => Plugin.OverlayShow.Value = v));
             if (dropdown != null && !(SteamLink.Broken && Plugin.RoomBroken)) Part("connection", () => AddConnection(dropdown, content));
+            if (!ConnectionAsk.Broken && !(SteamLink.Broken && Plugin.RoomBroken)) Part("ask", () => AddSwitch(template, content, "setAsk", () => Plugin.AskOnStart.Value, v => Plugin.AskOnStart.Value = v));
             if (!RoomList.Broken) Part("rooms", () => AddSwitch(template, content, "setRooms", () => Plugin.ShowRoomList.Value, v => Plugin.ShowRoomList.Value = v));
             if (Plugin.ItemsReady)
             {
@@ -296,19 +304,33 @@ namespace WildWoodsSmoothNet
     {
         private Toggle toggle;
         private Func<bool> get;
+        private bool shown;
 
+        // The game resends the toggle's state when the settings open, and that state may be old,
+        // so only a change from what was shown counts
         internal void Setup(Toggle toggle, Func<bool> get, Action<bool> set)
         {
             this.toggle = toggle;
             this.get = get;
-            toggle.onValueChanged.AddListener(v => set(v));
-            Update();
+            toggle.onValueChanged.AddListener(v =>
+            {
+                if (v == shown) return;
+                shown = v;
+                set(v);
+            });
+            Sync();
         }
 
-        // The value can change from the hot key
-        private void Update()
+        private void OnEnable() => Sync();
+
+        // The value can change from the hot key or the window at startup
+        private void Update() => Sync();
+
+        private void Sync()
         {
-            if (toggle != null && toggle.isOn != get()) toggle.SetIsOnWithoutNotify(get());
+            if (toggle == null) return;
+            shown = get();
+            if (toggle.isOn != shown) toggle.SetIsOnWithoutNotify(shown);
         }
     }
 

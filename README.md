@@ -4,7 +4,7 @@
 
 Проверял на версии игры 0.7.0.
 
-В Releases лежит 0.11.2. Часть нового я ещё проверяю, ниже написано, что уже пробовал в игре, а что нет.
+В Releases лежит 0.12.0. Часть нового я ещё проверяю, ниже написано, что уже пробовал в игре, а что нет.
 
 ## Что было не так
 
@@ -34,6 +34,8 @@
 - только Steam: комната создаётся совсем без Photon, друг заходит по приглашению Steam или по коду комнаты. Мод нужен обоим, в поиске игр и в списке лобби такой комнаты не видно. Играли так с другом 40 минут, вылетов не было. Но персонаж иногда дёргался при беге, в 0.9.1 я это поправил и ещё не перепроверил
 - если комната Photon отвалилась, а игроки соединены напрямую, игра идёт дальше. Мод нужен тому, у кого она отваливается. Тоже ещё не проверял
 - всё это включается прямо в игре, в настройках на вкладке Сеть. По умолчанию соединение обычное
+- при запуске в главном меню появляется окно выбора соединения: три кнопки, под каждой пояснение, кому и зачем этот вариант нужен, и Подтвердить внизу. Если поставить галочку Больше не показывать, окно пропадёт, вернуть его можно в настройках на вкладке Сеть
+- код комнаты только Steam теперь вводится целиком. Раньше поле обрезало его до 5 знаков, как у обычных кодов игры, и писало, что комнаты не существует
 
 Когда список лобби включён, на экране подключения вместо него не видно выбора устройств для нескольких игроков за одним компьютером. Если он нужен, список выключается там же, в настройках.
 
@@ -77,6 +79,6 @@
 
 A mod for Wild Woods co-op. The game asks Google STUN servers for the public address before connecting players directly, and in some countries (Russia at least) they don't answer, so the game always falls back to the Photon relay. The mod swaps them for working STUN servers, stops a remote character when its input is lost instead of walking it on, lets the host accept the client's own position when it is plausible, smooths corrections and shows connection type, ping and the Photon server in the top left corner (F9 hides it, the text follows the game language). It's best when both players have it. Unpack the zip from Releases into the game folder, BepInEx 5.4.23.6 is included.
 
-New since 0.4.0: a room list with a choice of region (the button is under quick play), instant pickup and throw for the client, fair hits and dodges on the host, playing through Steam instead of Photon, and all the options in the game's Network settings. Some of it is still being tested.
+New since 0.4.0: a room list with a choice of region (the button is under quick play), instant pickup and throw for the client, fair hits and dodges on the host, playing through Steam instead of Photon, all the options in the game's Network settings and a window at startup to pick the connection. Some of it is still being tested.
 
 BepInEx is distributed under LGPL-2.1, its source is at https://github.com/BepInEx/BepInEx.

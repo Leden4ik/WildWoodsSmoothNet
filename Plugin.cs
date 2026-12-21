@@ -25,7 +25,7 @@ namespace WildWoodsSmoothNet
         SteamOnly
     }
 
-    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.11.2")]
+    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.12.0")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -52,6 +52,7 @@ namespace WildWoodsSmoothNet
         internal static ConfigEntry<float> DodgeMaxSeconds;
         internal static ConfigEntry<Connection> SteamMode;
         internal static ConfigEntry<bool> ShowRoomList;
+        internal static ConfigEntry<bool> AskOnStart;
 
         // Values the patched KCC code reads
         internal static bool ItemsReady;
@@ -112,6 +113,8 @@ namespace WildWoodsSmoothNet
 
             ShowRoomList = Config.Bind("Rooms", "ShowList", true,
                 "Show the list of open rooms on the join screen. The choice of devices for several players at one computer is hidden then");
+            AskOnStart = Config.Bind("Steam", "AskOnStart", true,
+                "Ask which connection to use once a launch, in the main menu");
 
             StunFix.Apply();
             ApplySmoothing();
@@ -227,6 +230,7 @@ namespace WildWoodsSmoothNet
             Diag.Tick(DiagInterval.Value, DiagEnabled.Value);
             SteamLink.Update();
             SteamRoom.Update();
+            ConnectionAsk.Update();
             PredictionLead.Update();
             Overlay.Update();
             UpdateItems();
