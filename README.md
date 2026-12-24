@@ -1,84 +1,80 @@
 # Wild Woods Smooth Net
 
-Мод для Wild Woods, чтобы играть по сети без дёрганий. Сделал его, потому что у нас с другом персонаж того, кто не хост, постоянно откатывался назад, иногда замирал, а потом сам шёл дальше и не слушался управления. Похоже, проблема у многих, поэтому выкладываю.
+[Русский](README.ru.md)
 
-Проверял на версии игры 0.7.0.
+A mod for Wild Woods that makes online co-op smooth. I made it because when I played with a friend, the character of whoever was not the host kept jumping back, froze at times and then walked on by itself and ignored the controls. Many people seem to have this, so I am sharing it.
 
-В Releases лежит 0.12.0. Часть нового я ещё проверяю, ниже написано, что уже пробовал в игре, а что нет.
+Tested on game version 0.7.0.
 
-## Что было не так
+Releases has 0.12.0. I am still checking some of the new things, below I say what I have already tried in the game and what I have not.
 
-Игра на Photon Fusion и сначала пытается соединить игроков напрямую. Для этого ей нужно узнать свой внешний адрес у STUN-серверов Google, а они у нас не отвечают. Поэтому прямое соединение не ставилось ни разу и вся игра шла через ретранслятор Photon в Амстердаме, отсюда лишний пинг.
+## What was wrong
 
-Ещё если ввод клиента терялся по дороге, хост продолжал вести персонажа в последнюю сторону. Отсюда и «идёт сам».
+The game runs on Photon Fusion and first tries to connect the players directly. For that it has to learn its public address from Google STUN servers, and where I live (Russia) they do not answer. So a direct connection never came up and the whole game went through the Photon relay in Amsterdam, which adds ping.
 
-## Что делает мод
+Also, when a client's input got lost on the way, the host kept moving the character in the last direction. That is the "walks by itself" part.
 
-- меняет STUN-серверы Google на рабочие (Cloudflare, sipnet и другие), чтобы ставилось прямое соединение
-- в левом верхнем углу пишет, какая связь (прямая или через ретранслятор), пинг и его разброс, регион, тип NAT, адрес сервера Photon с пингом до него, тик и FPS. Клиенту ещё показывает поправки от хоста, хосту по каждому игроку потери ввода и есть ли у него мод. F9 прячет надпись
-- надпись на том же языке, что выбран в настройках игры (все 18 языков игры), меняется сразу вместе с ним
-- если от игрока долго нет ввода, хост останавливает его персонажа, а не ведёт дальше
-- клиент отправляет хосту свою позицию, и хост её принимает, если она правдоподобна. Откидывания, телепорты и прыжки хост считает сам, как и раньше
-- поправки от хоста у клиента гасятся плавнее
-- раз в 10 секунд пишет в BepInEx\LogOutput.log пинг, тип связи и сколько было потерь и поправок
+## What the mod does
 
-Лучше ставить обоим, и хосту, и тому, кто заходит. Если мод есть только у одного, игра не сломается, просто часть не заработает.
+- replaces the Google STUN servers with working ones (Cloudflare, sipnet and others) so that a direct connection can be made
+- shows in the top left corner what the connection is (direct or through the relay), ping and its jitter, region, NAT type, the Photon server address and the ping to it, tick and FPS. A client also sees the host's corrections, the host sees lost input for each player and whether they have the mod. F9 hides the text
+- the text is in the language chosen in the game settings (all 18 languages of the game) and changes along with it
+- if there is no input from a player for a while, the host stops their character instead of walking it on
+- the client sends its position to the host and the host accepts it when it is plausible. Knockbacks, teleports and jumps are still up to the host
+- the host's corrections fade more smoothly on the client
+- every 10 seconds it writes ping, connection type and the number of losses and corrections to BepInEx\LogOutput.log
 
-## Что нового после 0.4.0
+It is better when both the host and the one who joins have it. If only one has the mod, the game does not break, some of it just does not work.
 
-- список лобби. На экране онлайн-игры, под быстрой игрой, появилась кнопка Список лобби. Там видны открытые комнаты, сложность и сколько в них игроков, над списком можно выбрать регион. Настройку региона в игре это не меняет. Мод нужен только тому, кто заходит. Проверил, через список зашёл в комнату в Южной Америке
-- предметы у клиента берутся и бросаются сразу, без ожидания хоста. Решает всё равно хост, если откажет, предмет вернётся на место. Мод нужен только тому, кто заходит. Проверил, работает
-- честные попадания: хост проверяет удар клиента по тому месту, где враг был у клиента на экране. Нужен только хосту. Играли с ним вечер, работает
-- честные увороты: хост придерживает урон, пока клиент не увидит удар, но не дольше 0,15 секунды. Тоже нужен только хосту. Урон придерживает, но спас ли он хоть раз от удара, я пока не видел
-- игра через Steam, комната в Photon: сама игра идёт через Steam, а не напрямую или через ретранслятор. Включает тот, кто заходит, у хоста мод должен стоять. Если у хоста его нет, соединится как обычно. С другом ещё не проверял
-- только Steam: комната создаётся совсем без Photon, друг заходит по приглашению Steam или по коду комнаты. Мод нужен обоим, в поиске игр и в списке лобби такой комнаты не видно. Играли так с другом 40 минут, вылетов не было. Но персонаж иногда дёргался при беге, в 0.9.1 я это поправил и ещё не перепроверил
-- если комната Photon отвалилась, а игроки соединены напрямую, игра идёт дальше. Мод нужен тому, у кого она отваливается. Тоже ещё не проверял
-- всё это включается прямо в игре, в настройках на вкладке Сеть. По умолчанию соединение обычное
-- при запуске в главном меню появляется окно выбора соединения: три кнопки, под каждой пояснение, кому и зачем этот вариант нужен, и Подтвердить внизу. Если поставить галочку Больше не показывать, окно пропадёт, вернуть его можно в настройках на вкладке Сеть
-- код комнаты только Steam теперь вводится целиком. Раньше поле обрезало его до 5 знаков, как у обычных кодов игры, и писало, что комнаты не существует
+## What is new since 0.4.0
 
-Когда список лобби включён, на экране подключения вместо него не видно выбора устройств для нескольких игроков за одним компьютером. Если он нужен, список выключается там же, в настройках.
+- a room list. On the online play screen, under quick play, there is a Room list button. It shows open rooms, the difficulty and how many players are in them, and you can pick a region above the list. This does not change the region in the game settings. Only the one who joins needs the mod. Tested, I joined a room in South America through the list
+- a client picks up and throws items at once, without waiting for the host. The host still decides, if it refuses, the item goes back. Only the one who joins needs the mod. Tested, works
+- fair hits: the host checks a client's hit against the place where the enemy was on the client's screen. Only the host needs it. Played an evening with it, works
+- fair dodges: the host holds the damage until the client sees the hit, but no longer than 0.15 seconds. Only the host needs it too. It does hold the damage, but I have not yet seen it save anyone from a hit
+- playing through Steam with the room in Photon: the game itself goes through Steam instead of a direct connection or the relay. The one who joins turns it on, the host must have the mod. If the host does not have it, the game connects as usual. Not tested with a friend yet
+- Steam only: the room is made without Photon at all, a friend joins by a Steam invitation or by the room code. Both need the mod, and such a room is not visible in quick play or in the room list. Played like this with a friend for 40 minutes, no disconnects. The character sometimes jerked while running, I fixed that in 0.9.1 and have not rechecked it yet
+- if the Photon room drops while the players are connected directly, the game goes on. The one whose room drops needs the mod. Not tested yet either
+- all of this is switched right in the game, in the settings on the Network tab. By default the connection is the usual one
+- at startup the main menu shows a window to pick the connection: three buttons, a text above that tells who the picked option is for and why, and Confirm below. Tick Don't show at startup and the window goes away, you can bring it back in the settings on the Network tab
+- the code of a Steam only room can now be typed in full. Before, the field cut it to 5 characters like the game's own codes and the game said the room does not exist
 
-## Установка
+While the room list is on, it takes the place of the device selection for several players at one computer on the join screen. If you need that, turn the list off in the same settings.
 
-1. Скачать WildWoodsSmoothNet.zip со страницы Releases.
-2. Распаковать в папку игры, туда, где лежит Wild Woods.exe. В Steam: правой кнопкой по игре, Управление, Просмотреть локальные файлы.
-3. Запустить игру. В левом верхнем углу во время игры появится надпись про связь.
+## Installation
 
-Внутри архива уже есть BepInEx 5.4.23.6, отдельно ставить не надо. Если BepInEx у вас уже стоит, достаточно положить WildWoodsSmoothNet.dll в BepInEx\plugins.
+1. Download WildWoodsSmoothNet.zip from the Releases page.
+2. Unpack it into the game folder, where Wild Woods.exe is. In Steam: right click the game, Manage, Browse local files.
+3. Start the game. The connection text appears in the top left corner while you play.
 
-После первого запуска появится файл BepInEx\config\wildwoods.smoothnet.cfg. Там всё можно выключить по отдельности, поменять клавишу надписи или язык (Overlay, Language, по умолчанию auto).
+The archive already has BepInEx 5.4.23.6, no need to install it separately. If you already have BepInEx, just put WildWoodsSmoothNet.dll into BepInEx\plugins.
 
-Удалить: убрать из папки игры winhttp.dll, doorstop_config.ini, .doorstop_version и папку BepInEx.
+After the first start there will be a file BepInEx\config\wildwoods.smoothnet.cfg. There you can turn every part off separately, change the key for the text or its language (Overlay, Language, auto by default).
 
-## Если выкидывает из лобби через 3-20 секунд
+To remove: delete winhttp.dll, doorstop_config.ini, .doorstop_version and the BepInEx folder from the game folder.
 
-Быстрый поиск и обычные комнаты мод от этого до конца не спасает, но причину я нашёл. Под каждую комнату Photon сам выбирает игровой сервер. Когда я создаю лобби сам, всегда попадается адрес 80.93.214.x, а в быстром поиске бывают и другие, потому что там заходишь в чужую комнату. Часть серверов из 80.93.214.x у нас режется где-то у провайдера: на любой поток проходит ровно 12 ответов, дальше тишина, и игра отваливается по таймауту. Соседние серверы при этом работают, поэтому кажется, что вылетает случайно. В надписи мода видно, на каком сервере сейчас комната.
+## If you get kicked from the lobby after 3-20 seconds
 
-Помогло пустить 80.93.214.0/24 (хватит только UDP) через VPN, если роутер или VPN-клиент умеет маршрутизировать отдельные адреса. Весь трафик игры через VPN гнать не нужно, пинг станет хуже.
+The mod does not fully cure this for quick play and usual rooms, but I found the cause. Photon picks a game server for every room by itself. When I create a lobby, I always get an address in 80.93.214.x, in quick play there are others too, because there you join somebody else's room. Some of the servers in 80.93.214.x are cut somewhere at my provider: exactly 12 replies get through on any stream, then silence, and the game drops on a timeout. The servers next to them work, so the disconnects look random. The mod's text shows which server the room is on.
 
-Для Южной Америки так же пришлось добавить 78.111.102.0/24, сервер оттуда не отвечал вообще. Если из списка лобби не пускает, в BepInEx\LogOutput.log будет строка Join failed с причиной и адресом сервера.
+What helped was sending 80.93.214.0/24 (UDP is enough) through a VPN, if your router or VPN client can route separate addresses. There is no need to send all of the game's traffic through a VPN, the ping will only get worse.
 
-Ещё помогает режим только Steam, в нём серверов Photon нет совсем. Но это для игры с другом, в быстром поиске всё по-прежнему.
+For South America I had to add 78.111.102.0/24 the same way, the server there did not answer at all. If the room list does not let you in, BepInEx\LogOutput.log will have a Join failed line with the reason and the server address.
 
-## Сборка
+The Steam only mode helps too, it does not use Photon servers at all. But that is for playing with a friend, quick play stays as it was.
 
-Нужны компилятор Roslyn (csc.dll из NuGet-пакета Microsoft.Net.Compilers.Toolset, .NET SDK не нужен, хватит рантайма) и распакованный BepInEx_win_x64_5.4.23.6.
+## Building
+
+You need the Roslyn compiler (csc.dll from the NuGet package Microsoft.Net.Compilers.Toolset, the .NET SDK is not needed, the runtime is enough) and an unpacked BepInEx_win_x64_5.4.23.6.
 
 ```
 .\build.ps1 -Game "D:\Steam\steamapps\common\Wild Woods" -BepInEx "D:\dl\BepInEx_win_x64_5.4.23.6" -Csc "D:\dl\roslyn\tasks\netcore\bincore\csc.dll"
 ```
 
-Скрипт собирает dll, делает архив в release и кладёт мод в игру. С ключом -NoDeploy только собирает.
+The script builds the dll, makes the archive in release and puts the mod into the game. With -NoDeploy it only builds.
 
-## Что дальше
+## What is next
 
-Сначала допроверить с другом всё, что отмечено выше. Потом хочу убрать задержку, когда клиент кладёт предмет или берёт его из хранилища, и сделать, чтобы враги у клиента отлетали от удара сразу.
-
-## In English
-
-A mod for Wild Woods co-op. The game asks Google STUN servers for the public address before connecting players directly, and in some countries (Russia at least) they don't answer, so the game always falls back to the Photon relay. The mod swaps them for working STUN servers, stops a remote character when its input is lost instead of walking it on, lets the host accept the client's own position when it is plausible, smooths corrections and shows connection type, ping and the Photon server in the top left corner (F9 hides it, the text follows the game language). It's best when both players have it. Unpack the zip from Releases into the game folder, BepInEx 5.4.23.6 is included.
-
-New since 0.4.0: a room list with a choice of region (the button is under quick play), instant pickup and throw for the client, fair hits and dodges on the host, playing through Steam instead of Photon, all the options in the game's Network settings and a window at startup to pick the connection. Some of it is still being tested.
+First I want to finish checking with a friend everything marked above. Then I want to remove the delay when a client puts an item down or takes it from the storage, and make enemies fly back from a client's hit at once.
 
 BepInEx is distributed under LGPL-2.1, its source is at https://github.com/BepInEx/BepInEx.
