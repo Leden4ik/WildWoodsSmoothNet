@@ -25,7 +25,7 @@ namespace WildWoodsSmoothNet
         SteamOnly
     }
 
-    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.12.0")]
+    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.13.0")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -53,6 +53,9 @@ namespace WildWoodsSmoothNet
         internal static ConfigEntry<Connection> SteamMode;
         internal static ConfigEntry<bool> ShowRoomList;
         internal static ConfigEntry<bool> AskOnStart;
+        internal static ConfigEntry<bool> FreeStuckEnemies;
+        internal static ConfigEntry<bool> BloodrageChallenge;
+        internal static ConfigEntry<bool> CheckUpdates;
 
         // Values the patched KCC code reads
         internal static bool ItemsReady;
@@ -115,6 +118,12 @@ namespace WildWoodsSmoothNet
                 "Show the list of open rooms on the join screen. The choice of devices for several players at one computer is hidden then");
             AskOnStart = Config.Bind("Steam", "AskOnStart", true,
                 "Ask which connection to use once a launch, in the main menu");
+            FreeStuckEnemies = Config.Bind("Enemies", "FreeStuck", true,
+                "Move an enemy stuck behind an obstacle to the nearest place with a way to its target (for the host, others don't need the mod)");
+            BloodrageChallenge = Config.Bind("Challenges", "Bloodrage", false,
+                "Let the Bloodrage challenge appear at the crossroads. It is in the game, but the developers have switched it off (for the host, others don't need the mod)");
+            CheckUpdates = Config.Bind("Updates", "Check", true,
+                "Once a launch ask GitHub whether there is a newer version and tell about it in the settings, on the Network tab. Nothing is downloaded or sent");
 
             StunFix.Apply();
             ApplySmoothing();
@@ -172,9 +181,18 @@ namespace WildWoodsSmoothNet
                 typeof(RoomListSortPatch), typeof(RoomListClickPatch), typeof(JoinStartPatch), typeof(HostStartPatch), typeof(JoinFailedPatch), typeof(JoinReportPatch)
             };
             ok += PatchGroup(h, typeof(RoomList), listPatches, () => RoomList.Broken = true);
-            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length + roomPatches.Length + 1 + listPatches.Length} patches applied");
+            Type[] enemyPatches = { typeof(EnemyTickPatch), typeof(EnemyUnstuckPatch) };
+            ok += PatchGroup(h, typeof(StuckEnemies), enemyPatches, () => StuckEnemies.Broken = true);
+            Type[] challengePatches = { typeof(BloodrageListPatch), typeof(BloodrageAllowPatch), typeof(BloodrageStartPatch) };
+            ok += PatchGroup(h, typeof(Bloodrage), challengePatches, () => Bloodrage.Broken = true);
+            ok += TryPatch(h, typeof(HostTwicePatch));
+            ok += TryPatch(h, typeof(RoomVersionPatch));
+            Type[] askPatches = { typeof(AskSelectionPatch), typeof(AskReselectPatch) };
+            ok += PatchGroup(h, typeof(ConnectionAsk), askPatches, () => ConnectionAsk.Broken = true);
+            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length + roomPatches.Length + 1 + listPatches.Length + enemyPatches.Length + challengePatches.Length + 2 + askPatches.Length} patches applied");
             Menu.Init();
             if (!RoomList.Broken) RoomList.Init();
+            if (CheckUpdates.Value) StartCoroutine(Versions.Check());
         }
 
         private static void ApplySmoothing()
@@ -232,6 +250,7 @@ namespace WildWoodsSmoothNet
             SteamRoom.Update();
             ConnectionAsk.Update();
             PredictionLead.Update();
+            Versions.Update();
             Overlay.Update();
             UpdateItems();
         }
@@ -499,7 +518,7 @@ namespace WildWoodsSmoothNet
                     RemoteStats st = Diag.FindStats(p);
                     if (st != null)
                     {
-                        sb.Append('\n').Append(Lang.F("modLine", Lang.T(st.HasMod ? "yes" : "no"), window, st.ShownMissing));
+                        sb.Append('\n').Append(Lang.F("modLine", st.HasMod ? Versions.Text(st.ModVersion, "modOld") : Lang.T("no"), window, st.ShownMissing));
                         if (st.ShownStops > 0) sb.Append(Lang.F("stops", st.ShownStops));
                         if (st.HasMod) sb.Append(Lang.F("moved", st.ShownMaxMoved.ToString("F2")));
                     }
@@ -508,6 +527,7 @@ namespace WildWoodsSmoothNet
                 return sb.ToString();
             }
             sb.Append(Lang.F("linkHost", Diag.ConnName(runner, runner.CurrentConnectionType), PingText(-1, Diag.Rtt(runner, runner.LocalPlayer), now)))
+                .Append('\n').Append(Lang.F("hostMod", Versions.Text(Versions.OfHost(runner), "modNone")))
                 .Append(SteamLink.Want && SteamLink.Current != null && SteamLink.Current.HostHasNoMod ? "\n" + Lang.T("steamNoMod") : "")
                 .Append('\n').Append(common)
                 .Append('\n').Append(Lang.F("corrections", window, Diag.ShownCorrections));
@@ -646,7 +666,7 @@ namespace WildWoodsSmoothNet
                 return;
             }
             v.clampedPosition = pos;
-            v.screenBoundaryNormal = new Vector3(Game.MarkA, Game.MarkB, 0f);
+            v.screenBoundaryNormal = new Vector3(Game.MarkA, Game.MarkB, Versions.OwnNumber);
             data[idx] = v;
         }
     }
@@ -754,6 +774,7 @@ namespace WildWoodsSmoothNet
             }
             var st = Diag.Remote(__instance);
             st.HasMod = true;
+            if (normal.z > 0f && normal.z < 1000000f) st.ModVersion = Versions.FromNumber((int)normal.z);
 
             Character ch = __instance.Character;
             KCC kcc = Game.PlayerKcc(__instance);
@@ -836,6 +857,7 @@ namespace WildWoodsSmoothNet
         public string Name;
         public PlayerRef Player;
         public bool HasMod;
+        public string ModVersion;
         public int MissingRun;
         public int MissingTicks;
         public int FusionMissing;
@@ -955,7 +977,7 @@ namespace WildWoodsSmoothNet
                     double rtt = Rtt(runner, st.Player);
                     if (log) Plugin.Log.LogInfo(string.Format(
                         "[host] {0}: link {1}, ping {2:F0} ms, NAT {13}, ticks without input {3} (Fusion {4}), stops {5}, client has mod {6}, position accepted {7} (shift avg {8:F2} m, max {9:F2} m), rejected: far {10}, knockback/teleport {11}, jump/death {12}, sees the world {14:F1} ticks late, attacks on enemies {15}, of them thanks to the history {16}, hits held {17}, dodged {18}",
-                        st.Name, conn, rtt, st.MissingTicks, fm, st.Stops, st.HasMod ? "yes" : "no", st.Accepted,
+                        st.Name, conn, rtt, st.MissingTicks, fm, st.Stops, st.HasMod ? st.ModVersion ?? "yes, before 0.13.0" : "no", st.Accepted,
                         st.Accepted > 0 ? st.SumMoved / st.Accepted : 0f, st.MaxMoved, st.RejectFar, st.RejectHostOnly, st.RejectBusy, NatName(runner, true),
                         st.LagCount > 0 ? (float)st.LagSum / st.LagCount : 0f, st.Swings, st.SwingsGained, st.HitsHeld, st.HitsDodged));
                     st.Reset();
@@ -968,9 +990,9 @@ namespace WildWoodsSmoothNet
                 string conn = ConnName(runner, runner.CurrentConnectionType, true);
                 double rtt = Rtt(runner, runner.LocalPlayer);
                 if (log) Plugin.Log.LogInfo(string.Format(
-                    "[client] tick {0:F0} Hz, link to host {1}, ping {2:F0} ms, NAT {6}, corrections from host {3}, snapped {4}, largest {5:F2} m, ahead of the host {8} ticks, position held back {9} ticks, {7}",
+                    "[client] tick {0:F0} Hz, host's mod {10}, link to host {1}, ping {2:F0} ms, NAT {6}, corrections from host {3}, snapped {4}, largest {5:F2} m, ahead of the host {8} ticks, position held back {9} ticks, {7}",
                     tickRate, conn, rtt, corrections, bigCorrections, maxError, NatName(runner, true), !Plugin.ItemsReady || Items.Broken ? "item prediction off" : Items.TakeLog(),
-                    PredictionLead.Ticks(runner), HeldPositions));
+                    PredictionLead.Ticks(runner), HeldPositions, Versions.OfHost(runner) ?? "none or before 0.13.0"));
             }
             HeldPositions = 0;
             string steam = log ? SteamRoom.TakeLog() ?? SteamLink.TakeLog() : null;

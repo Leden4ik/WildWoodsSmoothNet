@@ -67,6 +67,13 @@ namespace WildWoodsSmoothNet
                             Plugin.Log.LogInfo("Room code field: " + field.characterLimit + " characters, now " + SteamRoom.CodeLength);
                             field.characterLimit = SteamRoom.CodeLength;
                         }
+                        // The field has a second limit of its own, and it throws the letter q away, our codes may have it
+                        if (field != null && field.inputValidator is TextFieldRegexValidator check && check.maxLenght < SteamRoom.CodeLength)
+                        {
+                            Plugin.Log.LogInfo("Room code check: " + check.maxLenght + " characters of " + check.regex + ", now " + SteamRoom.CodeLength);
+                            check.maxLenght = SteamRoom.CodeLength;
+                            check.regex = "[^a-z0-9]";
+                        }
                     }
                 }
             }
@@ -94,6 +101,7 @@ namespace WildWoodsSmoothNet
                 if (child.name.StartsWith(Prefix)) return;
             }
             Part("author", () => AddAuthor(template, content));
+            if (Plugin.CheckUpdates.Value) Part("newVersion", () => AddNewVersion(template, content));
             Part("overlay", () => AddSwitch(template, content, "setOverlay", () => Plugin.OverlayShow.Value, v => Plugin.OverlayShow.Value = v));
             if (dropdown != null && !(SteamLink.Broken && Plugin.RoomBroken)) Part("connection", () => AddConnection(dropdown, content));
             if (!ConnectionAsk.Broken && !(SteamLink.Broken && Plugin.RoomBroken)) Part("ask", () => AddSwitch(template, content, "setAsk", () => Plugin.AskOnStart.Value, v => Plugin.AskOnStart.Value = v));
@@ -121,6 +129,8 @@ namespace WildWoodsSmoothNet
                     Plugin.FairDodge.Value = v;
                 }));
             }
+            if (!StuckEnemies.Broken) Part("stuck", () => AddSwitch(template, content, "setStuck", () => Plugin.FreeStuckEnemies.Value, v => Plugin.FreeStuckEnemies.Value = v));
+            if (!Bloodrage.Broken) Part("bloodrage", () => AddSwitch(template, content, "setBlood", () => Plugin.BloodrageChallenge.Value, v => Plugin.BloodrageChallenge.Value = v));
             Part("scroll", () => AddScroll((RectTransform)content, dropdown));
             Plugin.Log.LogInfo("Options added to the Network settings, scene " + template.scene.name);
         }
@@ -183,6 +193,31 @@ namespace WildWoodsSmoothNet
                 text.alignment = TextAlignmentOptions.MidlineLeft;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
                 copy.AddComponent<ModLabel>().Setup(text, () => Lang.F("setAuthor", version, Author));
+            });
+        }
+
+        private static void AddNewVersion(GameObject template, Transform content)
+        {
+            var row = new GameObject(Prefix + "newVersion", typeof(RectTransform));
+            row.layer = template.layer;
+            row.transform.SetParent(content, false);
+            ((RectTransform)row.transform).sizeDelta = ((RectTransform)template.transform).sizeDelta;
+            var place = row.AddComponent<LayoutElement>();
+            Copy(template.GetComponentInChildren<TMP_Text>(true).gameObject, row.transform, "text", copy =>
+            {
+                var rect = (RectTransform)copy.transform;
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                var text = copy.GetComponent<TMP_Text>();
+                text.color = Color.white;
+                text.alignment = TextAlignmentOptions.MidlineLeft;
+                text.fontSizeMax = text.fontSize;
+                text.fontSizeMin = 18f;
+                text.enableAutoSizing = true;
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                row.AddComponent<NewVersionLine>().Setup(text, place);
             });
         }
 

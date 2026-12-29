@@ -11,6 +11,7 @@ using OctofoxGames.WildWoods.Utils.UI.Transitions;
 using TinyTools.TinyUI;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization.Components;
 using UnityEngine.SceneManagement;
@@ -250,6 +251,28 @@ namespace WildWoodsSmoothNet
         private string shown;
         private int picked;
         private bool? backWas;
+        private float pickedAt;
+
+        // On the screen now, the game's menu under it must not take the selection back
+        internal static AskWindow Active;
+
+        internal bool Has(GameObject o) => o != null && o.activeInHierarchy && o.transform.IsChildOf(transform);
+
+        internal void SelectPicked()
+        {
+            GameObject target = choices[picked].gameObject;
+            InputManager.ForEachConnectedDevice(d =>
+            {
+                if (!d.MultiplayerEventSystem.alreadySelecting && !Has(d.MultiplayerEventSystem.currentSelectedGameObject)) d.MultiplayerEventSystem.SetSelectedGameObject(target);
+            });
+            Focus(target);
+        }
+
+        private static void Focus(GameObject target)
+        {
+            EventSystem system = TinyUISingleton<TinyUIController>.Instance.EventSystem;
+            if (system != null && !system.alreadySelecting) system.SetSelectedGameObject(target);
+        }
 
         internal static string Key(Connection c) => c == Connection.SteamOnly ? "conSteamOnly" : c == Connection.SteamTraffic ? "conSteam" : "conUsual";
 
@@ -264,9 +287,27 @@ namespace WildWoodsSmoothNet
             for (int i = 0; i < choices.Length; i++)
             {
                 int n = i;
-                choices[i].Button.onClick.AddListener(() => picked = n);
+                choices[i].Button.onClick.AddListener(() =>
+                {
+                    picked = n;
+                    pickedAt = Time.unscaledTime;
+                    LinkUp();
+                    // With a gamepad or the keyboard the next press confirms, the mouse goes there by itself
+                    var mouse = Mouse.current;
+                    if (mouse == null || !mouse.leftButton.wasReleasedThisFrame) next = confirm.gameObject;
+                });
             }
             confirm.onClick.AddListener(Apply);
+        }
+
+        private GameObject next;
+
+        // Up from the checkbox goes to the picked box
+        private void LinkUp()
+        {
+            Navigation up = hide.navigation;
+            up.selectOnUp = choices[picked].Button;
+            hide.navigation = up;
         }
 
         private int Current => Mathf.Max(0, Array.IndexOf(values, Plugin.SteamMode.Value));
@@ -276,7 +317,10 @@ namespace WildWoodsSmoothNet
             transform.SetAsLastSibling();
             hide.SetIsOnWithoutNotify(false);
             picked = Current;
+            LinkUp();
             shown = null;
+            next = null;
+            Active = this;
             gameObject.SetActive(true);
             if (appear != null)
             {
@@ -288,6 +332,7 @@ namespace WildWoodsSmoothNet
             backWas = ui.IsBackEnabled;
             ui.SetIsBackButtonEnabled(false);
             InputManager.BlockNavigationInput();
+            ComponentSingleton<InputManager>.Instance.IsCombinedSelectionActive = true;
             InputManager.AddDeviceListener(this);
             GameObject first = choices[picked].gameObject;
             InputManager.ForEachConnectedDevice(d =>
@@ -301,7 +346,8 @@ namespace WildWoodsSmoothNet
 
         private void Apply()
         {
-            if (!gameObject.activeSelf) return;
+            // Not with the same press that has picked the box
+            if (!gameObject.activeSelf || Time.unscaledTime - pickedAt < 0.15f) return;
             Plugin.SteamMode.Value = values[picked];
             Close(true);
         }
@@ -310,6 +356,7 @@ namespace WildWoodsSmoothNet
         {
             if (!gameObject.activeSelf) return;
             if (hide.isOn) Plugin.AskOnStart.Value = false;
+            Active = null;
             gameObject.SetActive(false);
             InputManager.RemoveDeviceListener(this);
             InputManager.BlockNavigationInput();
@@ -323,12 +370,20 @@ namespace WildWoodsSmoothNet
 
         private void OnDisable()
         {
+            if (Active == this) Active = null;
             if (!GlobalVars.isQuitting) InputManager.RemoveDeviceListener(this);
         }
 
         // The picked box is lit, the one under the pointer or the gamepad is a bit bigger; the text tells about the picked one
         private void Update()
         {
+            if (next != null)
+            {
+                GameObject target = next;
+                next = null;
+                InputManager.ForEachConnectedDevice(d => d.MultiplayerEventSystem.SetSelectedGameObject(target));
+                Focus(target);
+            }
             GameObject focus = null;
             InputManager.ForEachConnectedDevice(d =>
             {
@@ -361,6 +416,30 @@ namespace WildWoodsSmoothNet
         {
             if (!ComponentSingleton<MainMenuInputController>.IsValid) return;
             if (ComponentSingleton<MainMenuInputController>.Instance.MenuCancelButton.IsTriggeredBy(action)) Close(false);
+        }
+    }
+
+    // Every frame the game checks that the selection is inside its own menu and returns it there.
+    // While our window is open, the menu to check is our window
+    [HarmonyPatch(typeof(TinyUIController), "ValidateSelection")]
+    internal static class AskSelectionPatch
+    {
+        private static bool Prefix(GameObject go, ref bool __result)
+        {
+            if (AskWindow.Active == null) return true;
+            __result = AskWindow.Active.Has(go);
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(TinyUIController), "HandleMissingSelection")]
+    internal static class AskReselectPatch
+    {
+        private static bool Prefix()
+        {
+            if (AskWindow.Active == null) return true;
+            AskWindow.Active.SelectPicked();
+            return false;
         }
     }
 

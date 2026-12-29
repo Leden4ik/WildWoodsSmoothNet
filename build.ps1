@@ -17,7 +17,7 @@ $Dir = $PSScriptRoot
 
 $gameRefs = 'mscorlib', 'netstandard', 'System', 'System.Core', 'Fusion.Runtime', 'Fusion.Common', 'Fusion.Addons',
     'Fusion.Sockets', 'Fusion.Realtime', 'Photon3Unity3D', 'OctofoxGames.Core.Runtime', 'OctofoxGames.WildWoods.Runtime',
-    'UnityEngine', 'UnityEngine.CoreModule', 'UnityEngine.PhysicsModule', 'UnityEngine.IMGUIModule', 'UnityEngine.AnimationModule', 'UnityEngine.AIModule',
+    'UnityEngine', 'UnityEngine.CoreModule', 'UnityEngine.PhysicsModule', 'UnityEngine.IMGUIModule', 'UnityEngine.AnimationModule', 'UnityEngine.AIModule', 'UnityEngine.UnityWebRequestModule',
     'UnityEngine.TextRenderingModule', 'Unity.InputSystem', 'Unity.Localization', 'UnityEngine.UI', 'UnityEngine.UIModule', 'UnityEngine.UIElementsModule', 'Unity.TextMeshPro', 'Unity.ResourceManager', 'com.rlabrecque.steamworks.net', 'NanoSockets', 'TinyTools.TinyUI'
 $refs = @($gameRefs | ForEach-Object { Join-Path $Managed "$_.dll" }) + @((Join-Path $BepCore 'BepInEx.dll'), (Join-Path $BepCore '0Harmony.dll'))
 

@@ -6,7 +6,7 @@ A mod for Wild Woods that makes online co-op smooth. I made it because when I pl
 
 Tested on game version 0.7.0.
 
-Releases has 0.12.0. I am still checking some of the new things, below I say what I have already tried in the game and what I have not.
+Releases has 0.13.0. I am still checking some of the new things, below I say what I have already tried in the game and what I have not.
 
 ## What was wrong
 
@@ -36,8 +36,13 @@ It is better when both the host and the one who joins have it. If only one has t
 - Steam only: the room is made without Photon at all, a friend joins by a Steam invitation or by the room code. Both need the mod, and such a room is not visible in quick play or in the room list. Played like this with a friend for 40 minutes, no disconnects. The character sometimes jerked while running, I fixed that in 0.9.1 and have not rechecked it yet
 - if the Photon room drops while the players are connected directly, the game goes on. The one whose room drops needs the mod. Not tested yet either
 - all of this is switched right in the game, in the settings on the Network tab. By default the connection is the usual one
-- at startup the main menu shows a window to pick the connection: three buttons, a text above that tells who the picked option is for and why, and Confirm below. Tick Don't show at startup and the window goes away, you can bring it back in the settings on the Network tab
-- the code of a Steam only room can now be typed in full. Before, the field cut it to 5 characters like the game's own codes and the game said the room does not exist
+- at startup the main menu shows a window to pick the connection: three buttons, a text above that tells who the picked option is for and why, and Confirm below. Tick Don't show at startup and the window goes away, you can bring it back in the settings on the Network tab. In 0.13.0 it no longer loses the selection to the menu behind it and is made to work with a gamepad, I have not tried the gamepad yet
+- the code of a Steam only room can now be typed in full. Before, the field cut it to 5 characters like the game's own codes and the game said the room does not exist. 0.12.0 did not really fix it, 0.13.0 does. I have not joined a friend by such a code yet
+- in a Steam only room every button in the lobby worked twice for the host, so classes were skipped and the skin tabs did not switch. Fixed in 0.13.0
+- an enemy stuck behind an obstacle or off the screen is moved to the nearest place with a way to its target. Only the host needs the mod. Not tested on a real stuck enemy yet
+- the corner text shows the host's mod version to a client and each player's version to the host, so it is clear when they differ. It works from 0.13.0 on
+- once a launch the mod asks GitHub whether there is a newer version and writes about it on the Network tab. It downloads nothing. To switch it off, set Check = false under [Updates] in the config
+- the Bloodrage challenge. It is in the game with all its texts and effects, but the developers switched it off: some enemies come enraged and pass it on to others near the wagon. Off by default, the host turns it on in the settings, the others do not need the mod. It shows up from bushcraft level 5. Not tested in the game yet
 
 While the room list is on, it takes the place of the device selection for several players at one computer on the join screen. If you need that, turn the list off in the same settings.
 
@@ -46,6 +51,14 @@ While the room list is on, it takes the place of the device selection for severa
 1. Download WildWoodsSmoothNet.zip from the Releases page.
 2. Unpack it into the game folder, where Wild Woods.exe is. In Steam: right click the game, Manage, Browse local files.
 3. Start the game. The connection text appears in the top left corner while you play.
+
+On Steam Deck and Linux also put this into the launch options of the game, otherwise the mod does not load. I have no Deck, so I have not tried it myself:
+
+```
+WINEDLLOVERRIDES="winhttp=n,b" %command%
+```
+
+To update, close the game and unpack the new archive over the old one, the settings stay.
 
 The archive already has BepInEx 5.4.23.6, no need to install it separately. If you already have BepInEx, just put WildWoodsSmoothNet.dll into BepInEx\plugins.
 

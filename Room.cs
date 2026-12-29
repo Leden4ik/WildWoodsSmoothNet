@@ -11,6 +11,7 @@ using Fusion;
 using Fusion.Photon.Realtime;
 using Fusion.Sockets;
 using HarmonyLib;
+using OctofoxGames.WildWoods.Managers;
 using OctofoxGames.WildWoods.Scenes.Menu;
 using Steamworks;
 using UnityEngine;
@@ -147,6 +148,10 @@ namespace WildWoodsSmoothNet
                 int slots = args.PlayerCount ?? NetworkProjectConfig.Global.Simulation.DefaultPlayers;
                 RoomHooks.Fill(room.Info, code, RoomHooks.RegionFor(args), args.IsOpen ?? true, args.IsVisible ?? true, 1, slots, properties);
                 await RoomHooks.Initialize(runner, args, config, SimulationModes.Host, args.PlayerCount);
+                // Fusion's own start returns when the session already works and has reported the host as a player.
+                // The game reports the host once more by itself, and it is not ready to hear it twice
+                double until = SteamLink.Now + 2;
+                while (runner != null && !runner.IsShutdown && !RoomHooks.HostJoined(runner) && SteamLink.Now < until) await Awaitable.NextFrameAsync();
                 if (runner == null || runner.IsShutdown) throw new InvalidOperationException("the game has closed the session");
                 Plugin.Log.LogInfo("Steam room: created without Photon, " + slots + " players at most");
                 return RoomHooks.Result(ShutdownReason.Ok);
@@ -735,6 +740,14 @@ namespace WildWoodsSmoothNet
 
         private static FieldInfo Field(Type t, string name) => AccessTools.DeclaredField(t, name) ?? throw new MissingFieldException(t.Name, name);
 
+        private static readonly FieldInfo hostJoined = AccessTools.Field(AccessTools.Inner(typeof(Simulation), "Server"), "_joinedHostPlayer");
+
+        internal static bool HostJoined(NetworkRunner runner)
+        {
+            object simulation = runner.Simulation;
+            return hostJoined == null || simulation != null && hostJoined.DeclaringType.IsInstanceOfType(simulation) && (bool)hostJoined.GetValue(simulation);
+        }
+
         internal static bool IsFresh(NetworkRunner runner) => cloud.GetValue(runner) == null && runner.IsShutdown;
 
         // The beginning of NetworkRunner.StartGame
@@ -808,6 +821,23 @@ namespace WildWoodsSmoothNet
         internal static void SetProperties(SessionInfo info, Dictionary<string, SessionProperty> all)
         {
             setProperties.Invoke(info, new object[] { new ReadOnlyDictionary<string, SessionProperty>(all) });
+        }
+    }
+
+    // The host reported as a player twice gets two room objects, and then every button in the lobby works twice
+    [HarmonyPatch(typeof(GlobalGameSessionManager), nameof(GlobalGameSessionManager.OnPlayerJoined))]
+    internal static class HostTwicePatch
+    {
+        private static bool Prefix(GlobalGameSessionManager __instance, NetworkRunner runner, PlayerRef player)
+        {
+            if (!runner.IsServer || player != runner.LocalPlayer) return true;
+            foreach (NetworkObject o in __instance.RoomClients)
+            {
+                if (o == null || !o.IsValid || o.InputAuthority != player) continue;
+                Plugin.Log.LogInfo("The host is in the room already, the second report is skipped");
+                return false;
+            }
+            return true;
         }
     }
 
