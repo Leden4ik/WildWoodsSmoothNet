@@ -31,8 +31,8 @@ namespace WildWoodsSmoothNet
         private static readonly Action<Collectable> UpdateParenting = Method<Action<Collectable>>(typeof(Collectable), "UpdateParenting");
         private static readonly Action<Collectable> UpdateLocalPosition = Method<Action<Collectable>>(typeof(Collectable), "UpdateLocalPosition");
         private static readonly Action<Collectable> ResetParenting = Method<Action<Collectable>>(typeof(Collectable), "ResetParenting");
-        private static readonly Action<Collectable, Transform> SetParenting = Method<Action<Collectable, Transform>>(typeof(Collectable), "SetParenting");
-        private static readonly Action<Collectable, Vector3> SetLocalPosition = Method<Action<Collectable, Vector3>>(typeof(Collectable), "SetLocalPosition");
+        internal static readonly Action<Collectable, Transform> SetParenting = Method<Action<Collectable, Transform>>(typeof(Collectable), "SetParenting");
+        internal static readonly Action<Collectable, Vector3> SetLocalPosition = Method<Action<Collectable, Vector3>>(typeof(Collectable), "SetLocalPosition");
         private static readonly DestinationFunc CalculateDestination = Method<DestinationFunc>(typeof(Throwable), "CalculateDestination");
         private static readonly Func<BezierCurveMovement, Vector3> PositionRender = Method<Func<BezierCurveMovement, Vector3>>(typeof(BezierCurveMovement), "CalculatePositionRender");
         private static readonly Action<BezierCurveMovement> ClearLocalCurve = Method<Action<BezierCurveMovement>>(typeof(BezierCurveMovement), "ClearLocallyPredictedCurve");
@@ -53,8 +53,8 @@ namespace WildWoodsSmoothNet
         private static readonly AccessTools.FieldRef<BezierCurveMovement, int> LocalStart = AccessTools.FieldRefAccess<BezierCurveMovement, int>("locallyPredictedStartTick");
         private static readonly AccessTools.FieldRef<BezierCurveMovement, int> LocalEnd = AccessTools.FieldRefAccess<BezierCurveMovement, int>("locallyPredictedTargetTick");
         private static readonly AccessTools.FieldRef<BezierCurveMovement, BezierCurve> LocalCurve = AccessTools.FieldRefAccess<BezierCurveMovement, BezierCurve>("locallyPredictedCurve");
-        private static readonly AccessTools.FieldRef<Collectable, CollectableRarityVisuals> Visuals = AccessTools.FieldRefAccess<Collectable, CollectableRarityVisuals>("rarityVisuals");
-        private static readonly AccessTools.FieldRef<Collectable, Transform> VisualRoot = AccessTools.FieldRefAccess<Collectable, Transform>("visualRoot");
+        internal static readonly AccessTools.FieldRef<Collectable, CollectableRarityVisuals> Visuals = AccessTools.FieldRefAccess<Collectable, CollectableRarityVisuals>("rarityVisuals");
+        internal static readonly AccessTools.FieldRef<Collectable, Transform> VisualRoot = AccessTools.FieldRefAccess<Collectable, Transform>("visualRoot");
         private static readonly AccessTools.FieldRef<Character, BaseInventory> Inventory = AccessTools.FieldRefAccess<Character, BaseInventory>("inventory");
         private static readonly AccessTools.FieldRef<Character, ThrowTargetFinder> Finder = AccessTools.FieldRefAccess<Character, ThrowTargetFinder>("throwTargetFinder");
         private static readonly AccessTools.FieldRef<Character, Interactor> Hands = AccessTools.FieldRefAccess<Character, Interactor>("interactor");
@@ -116,13 +116,13 @@ namespace WildWoodsSmoothNet
             return AccessTools.MethodDelegate<T>(AccessTools.PropertyGetter(type, name) ?? throw new MissingMethodException(type.Name, name));
         }
 
-        private static bool Alive(NetworkBehaviour b)
+        internal static bool Alive(NetworkBehaviour b)
         {
             return b != null && b.Object != null && b.Object.IsValid;
         }
 
         // How long to wait for the host's answer before putting the item back
-        private static float AnswerTime(NetworkRunner runner)
+        internal static float AnswerTime(NetworkRunner runner)
         {
             double rtt = Math.Max(0, Diag.Rtt(runner, runner.LocalPlayer)) / 1000.0;
             return Mathf.Clamp((float)rtt * 2f + 0.25f, 0.4f, 1.5f);
@@ -134,6 +134,7 @@ namespace WildWoodsSmoothNet
                 PicksShown, PicksConfirmed, PicksRefused, ThrowsShown, ThrowsConfirmed, ThrowsRefused, MaxThrowShift);
             PicksShown = PicksConfirmed = PicksRefused = ThrowsShown = ThrowsConfirmed = ThrowsRefused = 0;
             MaxThrowShift = 0f;
+            if (!StoringBroken) s += Storing.TakeLog();
             if (others.Count > 0)
             {
                 s += ", other interactions:";
@@ -181,7 +182,7 @@ namespace WildWoodsSmoothNet
             bool pressed = (cmd.type & CommandType.Pressed) != 0;
             if (instant && (pressed || (cmd.type == CommandType.Started && !hold)))
             {
-                if (interaction is CollectableInteraction && Picking)
+                if ((interaction is CollectableInteraction && Picking) || (!StoringBroken && Storing.On && Storing.Handles(interaction)))
                 {
                     if (!hands.HandleCommand(cmd)) return;
                 }
@@ -224,6 +225,21 @@ namespace WildWoodsSmoothNet
             return n;
         }
 
+        internal static BaseInventory InventoryOf(Character actor) => Inventory(actor);
+
+        // A pickup or a throw from these hands the host has not answered yet
+        internal static bool Unanswered(BaseInventory inv)
+        {
+            if (PendingPicks(inv) > 0) return true;
+            foreach (var f in flights.Values)
+            {
+                if (f.Phase == Phase.Pending && f.From == inv) return true;
+            }
+            return false;
+        }
+
+        private static int Ahead(BaseInventory inv) => StoringBroken ? 0 : Storing.Change(inv);
+
         internal static void BeginPick(CollectableInteraction interaction, Interactor interactor, uint predictionId)
         {
             Collectable item = interaction.Collectable;
@@ -232,7 +248,7 @@ namespace WildWoodsSmoothNet
                 return;
             }
             int pending = PendingPicks(inv);
-            int index = inv.Items.Count + pending;
+            int index = Mathf.Max(0, inv.Items.Count + pending + Ahead(inv));
             if (!inv.CanAdd(item) || index >= inv.InventoryCapacity || (pending > 0 && item.CollectableConfig.isHuge)
                 || !inv.TryGetCollectableContainer(index, out var hand))
             {
@@ -326,7 +342,8 @@ namespace WildWoodsSmoothNet
                 float hands = Hands(actor).Priority;
                 foreach (Collectable item in items)
                 {
-                    if (!item.TryGetComponent<Throwable>(out var t) || (flights.TryGetValue(t, out var f) && f.Phase == Phase.Pending)) continue;
+                    if (!item.TryGetComponent<Throwable>(out var t) || (flights.TryGetValue(t, out var f) && f.Phase == Phase.Pending)
+                        || (!StoringBroken && Storing.IsLeaving(item))) continue;
                     found = t;
                     if (!manager.TryGetTarget(inv.transform, t, finder.Config, out target, finder.HasTarget ? finder.Target.Priority : int.MinValue, extra, actor)) continue;
                     if (target.Priority > hands)
@@ -529,7 +546,7 @@ namespace WildWoodsSmoothNet
         // What the hands look like now: 1 carrying, 0 empty, -1 nothing predicted, leave it to the game
         internal static int CarryOverride(Character actor)
         {
-            if (picks.Count == 0 && flights.Count == 0)
+            if (picks.Count == 0 && flights.Count == 0 && StoringBroken)
             {
                 return -1;
             }
@@ -538,7 +555,7 @@ namespace WildWoodsSmoothNet
             {
                 return -1;
             }
-            int change = PendingPicks(inv);
+            int change = PendingPicks(inv) + Ahead(inv);
             foreach (var f in flights.Values)
             {
                 if (f.Phase == Phase.Pending && f.From == inv) change--;
@@ -598,9 +615,10 @@ namespace WildWoodsSmoothNet
             }
             picks.Clear();
             flights.Clear();
+            if (Broken && !StoringBroken) Storing.Clear();
         }
 
-        private static void PutBack(Collectable item)
+        internal static void PutBack(Collectable item)
         {
             try
             {
@@ -616,6 +634,9 @@ namespace WildWoodsSmoothNet
         private static int failures;
 
         internal static bool Broken;
+
+        // Put, take and drop, see Storing
+        internal static bool StoringBroken;
 
         internal static bool Picking => !Broken && Plugin.PredictPickup.Value;
 

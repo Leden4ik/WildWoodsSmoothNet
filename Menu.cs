@@ -112,6 +112,7 @@ namespace WildWoodsSmoothNet
                 {
                     Plugin.PredictPickup.Value = v;
                     Plugin.PredictThrow.Value = v;
+                    Plugin.PredictStorage.Value = v;
                 }));
             }
             Part("smooth", () => AddSwitch(template, content, "setSmooth", () => Plugin.SmoothEnabled.Value, v =>

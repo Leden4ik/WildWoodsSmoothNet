@@ -141,6 +141,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Looking for open rooms...",
                 ["roomsNone"] = "No open rooms right now",
                 ["roomsFailed"] = "No connection to Photon, trying again...",
+                ["roomDead"] = "the server did not answer",
+                ["roomRisk"] = "may not answer",
+                ["joinDead"] = "The Photon server {0} does not answer from your network. If you use a VPN, send this address through it (UDP).",
             },
             ["ru"] = new Dictionary<string, string>
             {
@@ -203,6 +206,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Ищу открытые лобби...",
                 ["roomsNone"] = "Открытых лобби сейчас нет",
                 ["roomsFailed"] = "Нет связи с Photon, пробую ещё раз...",
+                ["roomDead"] = "сервер не ответил",
+                ["roomRisk"] = "может не ответить",
+                ["joinDead"] = "Сервер Photon {0} не отвечает из вашей сети. Если есть VPN, пустите этот адрес через него (UDP).",
             },
             ["uk"] = new Dictionary<string, string>
             {
@@ -265,6 +271,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Шукаю відкриті лобі...",
                 ["roomsNone"] = "Відкритих лобі зараз немає",
                 ["roomsFailed"] = "Немає зв'язку з Photon, пробую ще раз...",
+                ["roomDead"] = "сервер не відповів",
+                ["roomRisk"] = "може не відповісти",
+                ["joinDead"] = "Сервер Photon {0} не відповідає з вашої мережі. Якщо є VPN, пустіть цю адресу через нього (UDP).",
             },
             ["de"] = new Dictionary<string, string>
             {
@@ -327,6 +336,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Suche offene Räume...",
                 ["roomsNone"] = "Zurzeit keine offenen Räume",
                 ["roomsFailed"] = "Keine Verbindung zu Photon, neuer Versuch...",
+                ["roomDead"] = "Server hat nicht geantwortet",
+                ["roomRisk"] = "antwortet evtl. nicht",
+                ["joinDead"] = "Der Photon-Server {0} antwortet aus deinem Netz nicht. Falls du ein VPN hast, leite diese Adresse darüber (UDP).",
             },
             ["fr"] = new Dictionary<string, string>
             {
@@ -389,6 +401,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Recherche de salons ouverts...",
                 ["roomsNone"] = "Aucun salon ouvert pour le moment",
                 ["roomsFailed"] = "Pas de connexion à Photon, nouvel essai...",
+                ["roomDead"] = "le serveur n'a pas répondu",
+                ["roomRisk"] = "peut ne pas répondre",
+                ["joinDead"] = "Le serveur Photon {0} ne répond pas depuis votre réseau. Si vous avez un VPN, faites-y passer cette adresse (UDP).",
             },
             ["es"] = new Dictionary<string, string>
             {
@@ -451,6 +466,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Buscando salas abiertas...",
                 ["roomsNone"] = "No hay salas abiertas ahora",
                 ["roomsFailed"] = "Sin conexión con Photon, reintentando...",
+                ["roomDead"] = "el servidor no respondió",
+                ["roomRisk"] = "puede no responder",
+                ["joinDead"] = "El servidor de Photon {0} no responde desde tu red. Si tienes una VPN, envía esta dirección por ella (UDP).",
             },
             ["pt"] = new Dictionary<string, string>
             {
@@ -513,6 +531,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Procurando salas abertas...",
                 ["roomsNone"] = "Nenhuma sala aberta no momento",
                 ["roomsFailed"] = "Sem conexão com o Photon, tentando de novo...",
+                ["roomDead"] = "o servidor não respondeu",
+                ["roomRisk"] = "pode não responder",
+                ["joinDead"] = "O servidor Photon {0} não responde da sua rede. Se você usa VPN, passe este endereço por ela (UDP).",
             },
             ["it"] = new Dictionary<string, string>
             {
@@ -575,6 +596,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Cerco stanze aperte...",
                 ["roomsNone"] = "Nessuna stanza aperta al momento",
                 ["roomsFailed"] = "Nessuna connessione a Photon, riprovo...",
+                ["roomDead"] = "il server non ha risposto",
+                ["roomRisk"] = "potrebbe non rispondere",
+                ["joinDead"] = "Il server Photon {0} non risponde dalla tua rete. Se hai una VPN, fai passare questo indirizzo da lì (UDP).",
             },
             ["pl"] = new Dictionary<string, string>
             {
@@ -637,6 +661,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Szukam otwartych pokoi...",
                 ["roomsNone"] = "Brak otwartych pokoi",
                 ["roomsFailed"] = "Brak połączenia z Photon, próbuję ponownie...",
+                ["roomDead"] = "serwer nie odpowiedział",
+                ["roomRisk"] = "może nie odpowiedzieć",
+                ["joinDead"] = "Serwer Photon {0} nie odpowiada z twojej sieci. Jeśli masz VPN, skieruj ten adres przez niego (UDP).",
             },
             ["cs"] = new Dictionary<string, string>
             {
@@ -699,6 +726,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Hledám otevřené místnosti...",
                 ["roomsNone"] = "Žádné otevřené místnosti",
                 ["roomsFailed"] = "Bez spojení s Photonem, zkouším znovu...",
+                ["roomDead"] = "server neodpověděl",
+                ["roomRisk"] = "nemusí odpovědět",
+                ["joinDead"] = "Server Photon {0} z vaší sítě neodpovídá. Pokud máte VPN, pusťte tuto adresu přes ni (UDP).",
             },
             ["hu"] = new Dictionary<string, string>
             {
@@ -761,6 +791,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Nyitott szobák keresése...",
                 ["roomsNone"] = "Most nincs nyitott szoba",
                 ["roomsFailed"] = "Nincs kapcsolat a Photonnal, újrapróbálom...",
+                ["roomDead"] = "a szerver nem válaszolt",
+                ["roomRisk"] = "lehet, hogy nem válaszol",
+                ["joinDead"] = "A(z) {0} Photon szerver nem válaszol a hálózatodból. Ha van VPN-ed, küldd át rajta ezt a címet (UDP).",
             },
             ["tr"] = new Dictionary<string, string>
             {
@@ -823,6 +856,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "Açık odalar aranıyor...",
                 ["roomsNone"] = "Şu anda açık oda yok",
                 ["roomsFailed"] = "Photon bağlantısı yok, yeniden deneniyor...",
+                ["roomDead"] = "sunucu yanıt vermedi",
+                ["roomRisk"] = "yanıt vermeyebilir",
+                ["joinDead"] = "Photon sunucusu {0} ağınızdan yanıt vermiyor. VPN kullanıyorsanız bu adresi onun üzerinden geçirin (UDP).",
             },
             ["ja"] = new Dictionary<string, string>
             {
@@ -885,6 +921,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "公開中の部屋を探しています...",
                 ["roomsNone"] = "公開中の部屋はありません",
                 ["roomsFailed"] = "Photonに接続できません。再試行中...",
+                ["roomDead"] = "サーバー応答なし",
+                ["roomRisk"] = "応答しない可能性あり",
+                ["joinDead"] = "Photonサーバー {0} がお使いのネットワークから応答しません。VPNがある場合は、このアドレスをVPN経由にしてください（UDP）。",
             },
             ["ko"] = new Dictionary<string, string>
             {
@@ -947,6 +986,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "열린 방을 찾는 중...",
                 ["roomsNone"] = "지금은 열린 방이 없습니다",
                 ["roomsFailed"] = "Photon에 연결할 수 없어 다시 시도 중...",
+                ["roomDead"] = "서버 응답 없음",
+                ["roomRisk"] = "응답이 없을 수 있음",
+                ["joinDead"] = "현재 네트워크에서 Photon 서버 {0}이(가) 응답하지 않습니다. VPN이 있다면 이 주소를 VPN으로 보내세요(UDP).",
             },
             ["zh-Hans"] = new Dictionary<string, string>
             {
@@ -1009,6 +1051,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "正在查找开放的房间...",
                 ["roomsNone"] = "目前没有开放的房间",
                 ["roomsFailed"] = "无法连接 Photon，正在重试...",
+                ["roomDead"] = "服务器无响应",
+                ["roomRisk"] = "可能无响应",
+                ["joinDead"] = "从您的网络无法连接 Photon 服务器 {0}。如果有 VPN，请让此地址走 VPN（UDP）。",
             },
             ["zh-Hant"] = new Dictionary<string, string>
             {
@@ -1071,6 +1116,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "正在尋找開放的房間...",
                 ["roomsNone"] = "目前沒有開放的房間",
                 ["roomsFailed"] = "無法連線到 Photon，正在重試...",
+                ["roomDead"] = "伺服器無回應",
+                ["roomRisk"] = "可能無回應",
+                ["joinDead"] = "從您的網路無法連線到 Photon 伺服器 {0}。如果有 VPN，請讓此位址走 VPN（UDP）。",
             },
             ["th"] = new Dictionary<string, string>
             {
@@ -1133,6 +1181,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "กำลังค้นหาห้องที่เปิดอยู่...",
                 ["roomsNone"] = "ขณะนี้ไม่มีห้องที่เปิดอยู่",
                 ["roomsFailed"] = "เชื่อมต่อ Photon ไม่ได้ กำลังลองใหม่...",
+                ["roomDead"] = "เซิร์ฟเวอร์ไม่ตอบ",
+                ["roomRisk"] = "อาจไม่ตอบ",
+                ["joinDead"] = "เซิร์ฟเวอร์ Photon {0} ไม่ตอบจากเครือข่ายของคุณ หากมี VPN ให้ส่งที่อยู่นี้ผ่าน VPN (UDP)",
             },
             ["hi"] = new Dictionary<string, string>
             {
@@ -1195,6 +1246,9 @@ namespace WildWoodsSmoothNet
                 ["roomsWait"] = "खुले कमरे खोजे जा रहे हैं...",
                 ["roomsNone"] = "अभी कोई खुला कमरा नहीं है",
                 ["roomsFailed"] = "Photon से संपर्क नहीं, फिर से कोशिश...",
+                ["roomDead"] = "सर्वर ने जवाब नहीं दिया",
+                ["roomRisk"] = "शायद जवाब न दे",
+                ["joinDead"] = "Photon सर्वर {0} आपके नेटवर्क से जवाब नहीं दे रहा। अगर VPN है, तो यह पता उसी से भेजें (UDP).",
             },
         };
     }

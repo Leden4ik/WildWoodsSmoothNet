@@ -25,12 +25,13 @@ namespace WildWoodsSmoothNet
         SteamOnly
     }
 
-    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.13.0")]
+    [BepInPlugin("wildwoods.smoothnet", "Wild Woods Smooth Net", "0.14.0")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
 
         internal static ConfigEntry<bool> SmoothEnabled;
+        internal static ConfigEntry<bool> FixReplay;
         internal static ConfigEntry<float> SmoothRate;
         internal static ConfigEntry<float> SnapDistance;
         internal static ConfigEntry<bool> SendPosition;
@@ -47,6 +48,7 @@ namespace WildWoodsSmoothNet
         internal static ConfigEntry<string> OverlayLanguage;
         internal static ConfigEntry<bool> PredictPickup;
         internal static ConfigEntry<bool> PredictThrow;
+        internal static ConfigEntry<bool> PredictStorage;
         internal static ConfigEntry<bool> FairHits;
         internal static ConfigEntry<bool> FairDodge;
         internal static ConfigEntry<float> DodgeMaxSeconds;
@@ -72,6 +74,8 @@ namespace WildWoodsSmoothNet
                 "How fast a correction fades, per second. The game uses 20, lower is smoother but slower");
             SnapDistance = Config.Bind("Smoothing", "SnapDistance", 4f,
                 "Mismatch in meters above which the character is moved at once, without smoothing. The game uses 2");
+            FixReplay = Config.Bind("Smoothing", "FixReplay", true,
+                "Client: jumps and abilities that the host has not confirmed yet are predicted properly instead of turning into a run. Works with any host");
             SendPosition = Config.Bind("Position", "Send", true,
                 "The client sends its own position to the host along with the input");
             AcceptPosition = Config.Bind("Position", "Accept", true,
@@ -99,6 +103,8 @@ namespace WildWoodsSmoothNet
                 "Show an item in your hands at once when you pick it up, without waiting for the host (for the one who is not the host)");
             PredictThrow = Config.Bind("Items", "PredictThrow", true,
                 "Show your own throw at once, without waiting for the host (for the one who is not the host)");
+            PredictStorage = Config.Bind("Items", "PredictStorage", true,
+                "Show at once an item you put into a storage, take from it or drop, without waiting for the host (for the one who is not the host)");
             FairHits = Config.Bind("Hits", "FairHits", true,
                 "Check the attacks of other players against enemies where those players saw them (for the host, others don't need the mod)");
             FairDodge = Config.Bind("Hits", "FairDodge", true,
@@ -157,6 +163,10 @@ namespace WildWoodsSmoothNet
                 // Item patches work only together
                 if (done == 0 && i >= 5) Items.Broken = true;
             }
+            Type[] storePatches = { typeof(StorePredictPatch), typeof(StoreRejectPatch), typeof(DropPredictPatch), typeof(JumpDropPatch), typeof(DropSoundPatch) };
+            if (ItemsReady && !Items.Broken) ok += PatchGroup(h, typeof(Storing), storePatches, () => Items.StoringBroken = true);
+            Type[] replayPatches = { typeof(ReplayCurvePatch), typeof(ReplayCharacterPatch), typeof(ReplayUsePatch), typeof(ReplayReadyPatch), typeof(ReplayBearPatch) };
+            ok += PatchGroup(h, typeof(Replay), replayPatches, () => Replay.Broken = true);
             Type[] hitPatches =
             {
                 typeof(MeleeScopePatch), typeof(RangeFirePatch), typeof(RangeScopePatch), typeof(SensorCollectPatch), typeof(SensorFilterPatch), typeof(SensorArcPatch), typeof(HitHistoryPatch)
@@ -189,7 +199,12 @@ namespace WildWoodsSmoothNet
             ok += TryPatch(h, typeof(RoomVersionPatch));
             Type[] askPatches = { typeof(AskSelectionPatch), typeof(AskReselectPatch) };
             ok += PatchGroup(h, typeof(ConnectionAsk), askPatches, () => ConnectionAsk.Broken = true);
-            Log.LogInfo($"Loaded, {ok} of {patches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length + roomPatches.Length + 1 + listPatches.Length + enemyPatches.Length + challengePatches.Length + 2 + askPatches.Length} patches applied");
+            Type[] countdownPatches = { typeof(CountdownPatch), typeof(CountdownStopPatch), typeof(CountdownEndPatch) };
+            // Without the fields the patches would throw every frame, so they are not applied at all
+            ok += PatchGroup(h, typeof(Countdown), countdownPatches, () => { });
+            Type[] deadPatches = { typeof(DeadRoomPatch), typeof(DeadServerPopupPatch) };
+            ok += PatchGroup(h, typeof(DeadServersUi), deadPatches, () => { });
+            Log.LogInfo($"Loaded, {ok} of {patches.Length + storePatches.Length + replayPatches.Length + hitPatches.Length + dodgePatches.Length + steamPatches.Length + roomPatches.Length + 1 + listPatches.Length + enemyPatches.Length + challengePatches.Length + 2 + askPatches.Length + countdownPatches.Length + deadPatches.Length} patches applied");
             Menu.Init();
             if (!RoomList.Broken) RoomList.Init();
             if (CheckUpdates.Value) StartCoroutine(Versions.Check());
@@ -260,6 +275,16 @@ namespace WildWoodsSmoothNet
             if (!ItemsReady || Items.Broken) return;
             try { Items.Update(); }
             catch (Exception e) { Items.Guard("update", e); }
+            if (Items.StoringBroken) return;
+            try { Storing.Update(); }
+            catch (Exception e) { Storing.Guard("update", e); }
+        }
+
+        private void LateUpdate()
+        {
+            if (!ItemsReady || Items.Broken || Items.StoringBroken) return;
+            try { Storing.LateUpdate(); }
+            catch (Exception e) { Storing.Guard("picture", e); }
         }
 
         private void OnGUI()
@@ -696,7 +721,9 @@ namespace WildWoodsSmoothNet
             if (s == null || s.Player != player) all[player.CharacterIndex] = s = new Sent { Player = player };
             // The input of the previous tick was filled from the end of the tick before it, by now that one may have been simulated again
             KCCData then = s.Tick == tick - 1 ? kcc.GetHistory(tick - 2) : null;
-            if (then == null || (then.TargetPosition - s.Position).sqrMagnitude > Same * Same) s.QuietUntil = tick + ahead + 2;
+            float moved = then == null ? 0f : (then.TargetPosition - s.Position).magnitude;
+            if (moved > Same) Mistakes.Add(player.Character, pos, moved);
+            if (then == null || moved > Same) s.QuietUntil = tick + ahead + 2;
             s.Tick = tick;
             s.Position = pos;
             return tick > s.QuietUntil;
@@ -990,9 +1017,10 @@ namespace WildWoodsSmoothNet
                 string conn = ConnName(runner, runner.CurrentConnectionType, true);
                 double rtt = Rtt(runner, runner.LocalPlayer);
                 if (log) Plugin.Log.LogInfo(string.Format(
-                    "[client] tick {0:F0} Hz, host's mod {10}, link to host {1}, ping {2:F0} ms, NAT {6}, corrections from host {3}, snapped {4}, largest {5:F2} m, ahead of the host {8} ticks, position held back {9} ticks, {7}",
+                    "[client] tick {0:F0} Hz, host's mod {10}, link to host {1}, ping {2:F0} ms, NAT {6}, corrections from host {3}, snapped {4}, largest {5:F2} m, ahead of the host {8} ticks, position held back {9} ticks, {11}, {12}, {7}",
                     tickRate, conn, rtt, corrections, bigCorrections, maxError, NatName(runner, true), !Plugin.ItemsReady || Items.Broken ? "item prediction off" : Items.TakeLog(),
-                    PredictionLead.Ticks(runner), HeldPositions, Versions.OfHost(runner) ?? "none or before 0.13.0"));
+                    PredictionLead.Ticks(runner), HeldPositions, Versions.OfHost(runner) ?? "none or before 0.13.0",
+                    Mistakes.TakeLog(), Replay.TakeLog()));
             }
             HeldPositions = 0;
             string steam = log ? SteamRoom.TakeLog() ?? SteamLink.TakeLog() : null;

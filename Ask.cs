@@ -24,21 +24,20 @@ namespace WildWoodsSmoothNet
     internal static class ConnectionAsk
     {
         private const string RootView = "V_Menu_Root";
-        private const float SettleSeconds = 0.7f;
+        private const float SettleSeconds = 0.15f;
 
         private static readonly AccessTools.FieldRef<TinyUIController, TinyView> currentView =
             AccessTools.FieldRefAccess<TinyUIController, TinyView>("currentView");
 
         private static bool done;
-        private static float nextCheck, rootSince = -1f;
+        private static float rootSince = -1f;
         private static AskWindow window;
 
         internal static bool Broken;
 
         internal static void Update()
         {
-            if (done || Broken || Time.unscaledTime < nextCheck) return;
-            nextCheck = Time.unscaledTime + 0.2f;
+            if (done || Broken) return;
             if (!Plugin.AskOnStart.Value || (SteamLink.Broken && Plugin.RoomBroken))
             {
                 done = true;
@@ -48,6 +47,7 @@ namespace WildWoodsSmoothNet
             {
                 if (!OnRootView())
                 {
+                    if (rootSince >= 0f) Plugin.Log.LogInfo("Connection window: the main menu was left before it could be shown, it waits for the next time");
                     rootSince = -1f;
                     return;
                 }

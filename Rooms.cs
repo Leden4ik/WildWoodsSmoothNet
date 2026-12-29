@@ -232,7 +232,7 @@ namespace WildWoodsSmoothNet
         internal static List<SessionInfo> Sort(List<SessionInfo> all)
         {
             return all.Where(s => s != null && s.IsValid && s.IsOpen && (s.MaxPlayers <= 0 || s.PlayerCount < s.MaxPlayers))
-                .OrderByDescending(s => s.PlayerCount).ThenBy(s => s.Name, StringComparer.Ordinal).ToList();
+                .OrderBy(s => DeadServers.Dead(s.Name)).ThenByDescending(s => s.PlayerCount).ThenBy(s => s.Name, StringComparer.Ordinal).ToList();
         }
 
         // A second click while the loading screen is coming up would start a second join
@@ -263,6 +263,7 @@ namespace WildWoodsSmoothNet
         private LocalizedString titleText;
         private RegionDropdownItem[] items;
         private string shownLanguage;
+        private int shownPings;
 
         internal void Setup(TMP_Dropdown dropdown, TMP_Text title, LocalizedString titleText, RegionDropdownItem[] items)
         {
@@ -270,26 +271,43 @@ namespace WildWoodsSmoothNet
             this.title = title;
             this.titleText = titleText;
             this.items = items;
+            // With the ping the name is longer than the game has counted on
+            Shrink(dropdown.captionText);
+            Shrink(dropdown.itemText);
             dropdown.onValueChanged.AddListener(i =>
             {
                 if (i >= 0 && i < items.Length) RoomList.PickRegion(items[i].GetRegionString());
             });
         }
 
+        private static void Shrink(TMP_Text text)
+        {
+            if (text == null || text.enableAutoSizing) return;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = text.fontSize * 0.6f;
+            text.enableAutoSizing = true;
+        }
+
+        private void OnDisable() => RegionPing.Stop();
+
         private void Update()
         {
+            // Not while a game is starting, it needs the network for itself
+            if (GameConfig.Instance.LoadingScene.IsLoaded) RegionPing.Stop();
+            else RegionPing.Update();
             if (dropdown == null || dropdown.IsExpanded) return;
             string lang = Lang.Code;
             string region = RoomList.CurrentRegion;
             int index = Array.FindIndex(items, i => i.GetRegionString().Equals(region, StringComparison.OrdinalIgnoreCase));
-            bool same = lang == shownLanguage;
+            bool same = lang == shownLanguage && shownPings == RegionPing.Version;
             if (same && dropdown.value == index) return;
             if (!same)
             {
                 shownLanguage = lang;
+                shownPings = RegionPing.Version;
                 title.text = titleText.GetLocalizedString();
                 dropdown.options.Clear();
-                foreach (RegionDropdownItem i in items) dropdown.options.Add(new TMP_Dropdown.OptionData(i.localizedString.GetLocalizedString()));
+                foreach (RegionDropdownItem i in items) dropdown.options.Add(new TMP_Dropdown.OptionData(i.localizedString.GetLocalizedString() + RegionPing.Text(i.GetRegionString())));
             }
             dropdown.SetValueWithoutNotify(index);
             dropdown.RefreshShownValue();
@@ -534,10 +552,11 @@ namespace WildWoodsSmoothNet
     // The game shows only a general message, the log says why a join failed and how far it got
     internal static class JoinReport
     {
-        internal static async void Watch(NetworkRunner runner, Task<StartGameResult> task)
+        internal static async void Watch(NetworkRunner runner, Task<StartGameResult> task, string room, string region)
         {
             try
             {
+                DeadServers.Started();
                 float start = Time.realtimeSinceStartup;
                 string server = null, stages = "";
                 string last = null;
@@ -558,6 +577,9 @@ namespace WildWoodsSmoothNet
                 }
                 string seconds = (Time.realtimeSinceStartup - start).ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
                 string how = " after " + seconds + " s, " + (server ?? "no server") + " [" + stages + "]";
+                bool joined = !task.IsFaulted && !task.IsCanceled && task.Result != null && task.Result.Ok;
+                if (joined) DeadServers.Joined(room, region);
+                else if (!task.IsFaulted && !task.IsCanceled && task.Result != null && task.Result.ShutdownReason == ShutdownReason.PhotonCloudTimeout) DeadServers.Failed(room, region, last);
                 if (task.IsFaulted) Plugin.Log.LogWarning("Join failed: " + task.Exception.GetBaseException().Message + how);
                 else if (!task.IsCanceled && task.Result != null && task.Result.Ok) Plugin.Log.LogInfo("Joined" + how);
                 else Plugin.Log.LogWarning("Join failed: " + (task.IsCanceled || task.Result == null ? "canceled" : task.Result.ShutdownReason + ", " + task.Result.ErrorMessage) + how);
@@ -574,7 +596,7 @@ namespace WildWoodsSmoothNet
     {
         private static void Postfix(NetworkRunner __instance, StartGameArgs args, Task<StartGameResult> __result)
         {
-            if (args.GameMode == GameMode.Client && __result != null) JoinReport.Watch(__instance, __result);
+            if (args.GameMode == GameMode.Client && __result != null) JoinReport.Watch(__instance, __result, args.SessionName, args.CustomPhotonAppSettings == null ? null : args.CustomPhotonAppSettings.FixedRegion);
         }
     }
 }

@@ -6,7 +6,7 @@ A mod for Wild Woods that makes online co-op smooth. I made it because when I pl
 
 Tested on game version 0.7.0.
 
-Releases has 0.13.0. Some of the new things need more testing, they are marked below.
+Releases has 0.14.0. Some of the new things need more testing, they are marked below.
 
 ## What was wrong
 
@@ -43,6 +43,11 @@ It is better when both the host and the one who joins have it. If only one has t
 - the corner text shows the host's mod version to a client and each player's version to the host, so it is clear when they differ. It works from 0.13.0 on
 - once a launch the mod asks GitHub whether there is a newer version and writes about it on the Network tab. It downloads nothing. To switch it off, set Check = false under [Updates] in the config
 - the Bloodrage challenge. It is in the game with all its texts and effects, but the developers switched it off: some enemies come enraged and pass it on to others near the wagon. Off by default, the host turns it on in the settings, the others do not need the mod. It shows up from bushcraft level 5. Needs more testing
+- fewer jerks for the one who joins. Until the host confirmed a jump or an ability with a cooldown, the game kept turning it back into a run, so the character caught on obstacles and enemies and was pulled back. I found this in the game's code and fixed it in 0.14.0. Only the one who joins needs the mod. Needs more testing. To switch it off, set FixReplay = false under [Smoothing] in the config
+- a client puts items into the storage, takes them out and drops them on the ground without a delay too, also when jumping with a load. Only the one who joins needs the mod. Needs more testing
+- the room list shows the ping to each region
+- a room on a server that did not answer from your network is marked in the room list, and the error window shows the address of that server
+- the countdown at the start of a game should no longer go back and show the same number twice for a client. Needs more testing
 
 While the room list is on, it takes the place of the device selection for several players at one computer on the join screen. If you need that, turn the list off in the same settings.
 
@@ -88,6 +93,6 @@ The script builds the dll, makes the archive in release and puts the mod into th
 
 ## What is next
 
-First I want to finish checking with a friend everything marked above. Then I want to remove the delay when a client puts an item down or takes it from the storage, and make enemies fly back from a client's hit at once.
+First I want to finish checking with a friend everything marked above. Then I want to make enemies fly back from a client's hit at once.
 
 BepInEx is distributed under LGPL-2.1, its source is at https://github.com/BepInEx/BepInEx.
