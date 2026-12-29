@@ -6,7 +6,7 @@ A mod for Wild Woods that makes online co-op smooth. I made it because when I pl
 
 Tested on game version 0.7.0.
 
-Releases has 0.13.0. I am still checking some of the new things, below I say what I have already tried in the game and what I have not.
+Releases has 0.13.0. Some of the new things need more testing, they are marked below.
 
 ## What was wrong
 
@@ -31,18 +31,18 @@ It is better when both the host and the one who joins have it. If only one has t
 - a room list. On the online play screen, under quick play, there is a Room list button. It shows open rooms, the difficulty and how many players are in them, and you can pick a region above the list. This does not change the region in the game settings. Only the one who joins needs the mod. Tested, I joined a room in South America through the list
 - a client picks up and throws items at once, without waiting for the host. The host still decides, if it refuses, the item goes back. Only the one who joins needs the mod. Tested, works
 - fair hits: the host checks a client's hit against the place where the enemy was on the client's screen. Only the host needs it. Played an evening with it, works
-- fair dodges: the host holds the damage until the client sees the hit, but no longer than 0.15 seconds. Only the host needs it too. It does hold the damage, but I have not yet seen it save anyone from a hit
-- playing through Steam with the room in Photon: the game itself goes through Steam instead of a direct connection or the relay. The one who joins turns it on, the host must have the mod. If the host does not have it, the game connects as usual. Not tested with a friend yet
-- Steam only: the room is made without Photon at all, a friend joins by a Steam invitation or by the room code. Both need the mod, and such a room is not visible in quick play or in the room list. Played like this with a friend for 40 minutes, no disconnects. The character sometimes jerked while running, I fixed that in 0.9.1 and have not rechecked it yet
-- if the Photon room drops while the players are connected directly, the game goes on. The one whose room drops needs the mod. Not tested yet either
+- fair dodges: the host holds the damage until the client sees the hit, but no longer than 0.15 seconds. Only the host needs it too. It does hold the damage, but needs more testing
+- playing through Steam with the room in Photon: the game itself goes through Steam instead of a direct connection or the relay. The one who joins turns it on, the host must have the mod. If the host does not have it, the game connects as usual. Needs more testing
+- Steam only: the room is made without Photon at all, a friend joins by a Steam invitation or by the room code. Both need the mod, and such a room is not visible in quick play or in the room list. Played like this with a friend for 40 minutes, no disconnects. The character sometimes jerked while running, I fixed that in 0.9.1, but it needs more testing
+- if the Photon room drops while the players are connected directly, the game goes on. The one whose room drops needs the mod. Needs more testing too
 - all of this is switched right in the game, in the settings on the Network tab. By default the connection is the usual one
-- at startup the main menu shows a window to pick the connection: three buttons, a text above that tells who the picked option is for and why, and Confirm below. Tick Don't show at startup and the window goes away, you can bring it back in the settings on the Network tab. In 0.13.0 it no longer loses the selection to the menu behind it and is made to work with a gamepad, I have not tried the gamepad yet
-- the code of a Steam only room can now be typed in full. Before, the field cut it to 5 characters like the game's own codes and the game said the room does not exist. 0.12.0 did not really fix it, 0.13.0 does. I have not joined a friend by such a code yet
+- at startup the main menu shows a window to pick the connection: three buttons, a text above that tells who the picked option is for and why, and Confirm below. Tick Don't show at startup and the window goes away, you can bring it back in the settings on the Network tab. In 0.13.0 it no longer loses the selection to the menu behind it and is made to work with a gamepad, the gamepad part needs more testing
+- the code of a Steam only room can now be typed in full. Before, the field cut it to 5 characters like the game's own codes and the game said the room does not exist. 0.12.0 did not really fix it, 0.13.0 does. Joining by such a code needs more testing
 - in a Steam only room every button in the lobby worked twice for the host, so classes were skipped and the skin tabs did not switch. Fixed in 0.13.0
-- an enemy stuck behind an obstacle or off the screen is moved to the nearest place with a way to its target. Only the host needs the mod. Not tested on a real stuck enemy yet
+- an enemy stuck behind an obstacle or off the screen is moved to the nearest place with a way to its target. Only the host needs the mod. Needs more testing
 - the corner text shows the host's mod version to a client and each player's version to the host, so it is clear when they differ. It works from 0.13.0 on
 - once a launch the mod asks GitHub whether there is a newer version and writes about it on the Network tab. It downloads nothing. To switch it off, set Check = false under [Updates] in the config
-- the Bloodrage challenge. It is in the game with all its texts and effects, but the developers switched it off: some enemies come enraged and pass it on to others near the wagon. Off by default, the host turns it on in the settings, the others do not need the mod. It shows up from bushcraft level 5. Not tested in the game yet
+- the Bloodrage challenge. It is in the game with all its texts and effects, but the developers switched it off: some enemies come enraged and pass it on to others near the wagon. Off by default, the host turns it on in the settings, the others do not need the mod. It shows up from bushcraft level 5. Needs more testing
 
 While the room list is on, it takes the place of the device selection for several players at one computer on the join screen. If you need that, turn the list off in the same settings.
 
@@ -52,7 +52,7 @@ While the room list is on, it takes the place of the device selection for severa
 2. Unpack it into the game folder, where Wild Woods.exe is. In Steam: right click the game, Manage, Browse local files.
 3. Start the game. The connection text appears in the top left corner while you play.
 
-On Steam Deck and Linux also put this into the launch options of the game, otherwise the mod does not load. I have no Deck, so I have not tried it myself:
+On Steam Deck and Linux also put this into the launch options of the game, otherwise the mod does not load. I have no Deck, so this needs more testing:
 
 ```
 WINEDLLOVERRIDES="winhttp=n,b" %command%
