@@ -6,6 +6,8 @@ using Fusion;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
@@ -86,6 +88,13 @@ namespace WildWoodsSmoothNet
             return version == Own.ToString() ? version : version + Lang.F("modDiffers", Own);
         }
 
+        internal static string NewerLine => Newer == null ? "" : Lang.F("newVersion", Newer, Page);
+
+        // Without the address, where a click opens the page anyway
+        internal static string NewerShort => Newer == null ? "" : "Smooth Net. " + Lang.F("newVersion", Newer, "").TrimEnd(' ', ':', '\uFF1A', '\u00A0');
+
+        internal static void OpenPage() => Application.OpenURL("https://" + Page + "/releases/latest");
+
         internal static IEnumerator Check()
         {
             using (UnityWebRequest r = UnityWebRequest.Get(LatestUrl))
@@ -137,19 +146,102 @@ namespace WildWoodsSmoothNet
             var button = label.gameObject.AddComponent<Button>();
             button.targetGraphic = label;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(() => Application.OpenURL("https://" + Versions.Page + "/releases/latest"));
+            button.onClick.AddListener(Versions.OpenPage);
             Update();
         }
 
         private void Update()
         {
             if (label == null) return;
-            string now = Versions.Newer == null ? "" : Lang.F("newVersion", Versions.Newer, Versions.Page);
+            string now = Versions.NewerLine;
             if (now == shown) return;
             shown = now;
             label.text = now;
             label.enabled = now != "";
             place.ignoreLayout = now == "";
+        }
+    }
+
+    // The same in the connection window, inside its text
+    internal sealed class NewVersionLink : MonoBehaviour, IPointerClickHandler
+    {
+        internal TMP_Text Label;
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (Label != null && TMP_TextUtilities.FindIntersectingLink(Label, e.position, e.pressEventCamera) >= 0) Versions.OpenPage();
+        }
+    }
+
+    // The same at the bottom of the main menu, for those who never open the settings.
+    // On a canvas of its own: the menu's screen may be smaller than the window or covered by something
+    internal static class MenuNews
+    {
+        // The yellow of the exclamation mark on the game's own news card, the blue of the buttons is easy to miss
+        private static readonly Color idle = new Color(1f, 0.78f, 0.15f);
+        private static GameObject canvas;
+        private static TMP_Text label;
+        private static string shown;
+        private static bool broken;
+
+        internal static void Update()
+        {
+            if (broken || Versions.Newer == null) return;
+            try
+            {
+                Transform menu = AskWindow.Active != null ? null : ConnectionAsk.RootMenu();
+                if (menu != null && canvas == null) Build(menu);
+                if (canvas == null) return;
+                bool visible = menu != null && !ConnectionAsk.AnyPopup();
+                if (canvas.activeSelf != visible) canvas.SetActive(visible);
+                if (!visible) return;
+                string now = Versions.NewerShort;
+                if (now != shown) label.text = shown = now;
+                // The game's menu takes clicks only inside its own screen, so the click is looked for here
+                Mouse mouse = Mouse.current;
+                Vector2 local = default;
+                bool over = mouse != null && Application.isFocused
+                    && RectTransformUtility.ScreenPointToLocalPointInRectangle(label.rectTransform, mouse.position.ReadValue(), null, out local)
+                    && label.textBounds.Contains(new Vector3(local.x, local.y, label.textBounds.center.z));
+                label.color = over ? Color.white : idle;
+                if (over && mouse.leftButton.wasPressedThisFrame) Versions.OpenPage();
+            }
+            catch (Exception e)
+            {
+                broken = true;
+                Plugin.Log.LogWarning("No new version line in the main menu: " + e);
+            }
+        }
+
+        private static void Build(Transform menu)
+        {
+            TMP_Text sample = menu.GetComponentInChildren<TMP_Text>(true);
+            if (sample == null) return;
+            canvas = new GameObject("SmoothNet news", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            UnityEngine.Object.DontDestroyOnLoad(canvas);
+            var c = canvas.GetComponent<Canvas>();
+            c.renderMode = RenderMode.ScreenSpaceOverlay;
+            c.sortingOrder = 30000;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 1f;
+            var line = new GameObject("text", typeof(RectTransform));
+            line.transform.SetParent(canvas.transform, false);
+            label = line.AddComponent<TextMeshProUGUI>();
+            label.font = sample.font;
+            label.color = idle;
+            label.fontSize = 34f;
+            label.alignment = TextAlignmentOptions.MidlineRight;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
+            RectTransform rect = label.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.sizeDelta = new Vector2(1000f, 60f);
+            // The middle of the dark strip at the bottom, across from the button hints
+            rect.anchoredPosition = new Vector2(-40f, 52f);
+            Plugin.Log.LogInfo("New version line added to the main menu, screen " + Screen.width + "x" + Screen.height + ", font " + (label.font == null ? "none" : label.font.name));
         }
     }
 }

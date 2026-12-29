@@ -68,13 +68,18 @@ namespace WildWoodsSmoothNet
         private static bool OnRootView()
         {
             if (!TinyUIController.IsValid || !ComponentSingleton<MainMenuInputController>.IsValid) return false;
-            if (GameConfig.Instance.LoadingScene.IsLoaded) return false;
-            TinyView view = currentView(TinyUISingleton<TinyUIController>.Instance);
-            if (view == null || view.Id == null || view.Id.Id != RootView || !view.IsVisible) return false;
+            if (GameConfig.Instance.LoadingScene.IsLoaded || RootMenu() == null) return false;
             return Popup.SelectRegion != null && Popup.YesNoWithCheckbox != null && !AnyPopup();
         }
 
-        private static bool AnyPopup()
+        internal static Transform RootMenu()
+        {
+            if (!TinyUIController.IsValid) return null;
+            TinyView view = currentView(TinyUISingleton<TinyUIController>.Instance);
+            return view == null || view.Id == null || view.Id.Id != RootView || !view.IsVisible ? null : view.transform;
+        }
+
+        internal static bool AnyPopup()
         {
             UIPopup[] all = { Popup.YesNoAdditionalInfos, Popup.YesNoWithCheckbox, Popup.YesNo, Popup.HoldConfirm, Popup.PressButton, Popup.SelectRegion, Popup.Error, Popup.DynamicContent };
             return all.Any(p => p != null && p.IsVisible);
@@ -214,7 +219,7 @@ namespace WildWoodsSmoothNet
                 if (canvas != null) canvas.enabled = true;
 
                 var ask = copy.AddComponent<AskWindow>();
-                ask.Setup(values.ToArray(), choices, confirm, toggle, message, copy.GetComponentInChildren<TinyScaleTransition>(true));
+                ask.Setup(values.ToArray(), choices, confirm, toggle, message, box, copy.GetComponentInChildren<TinyScaleTransition>(true));
                 copy.SetActive(false);
                 copy.transform.SetParent(template.transform.parent, false);
                 return ask;
@@ -248,6 +253,8 @@ namespace WildWoodsSmoothNet
         private Toggle hide;
         private TMP_Text message;
         private TinyScaleTransition appear;
+        private RectTransform box;
+        private bool grown;
         private string shown;
         private int picked;
         private bool? backWas;
@@ -276,8 +283,11 @@ namespace WildWoodsSmoothNet
 
         internal static string Key(Connection c) => c == Connection.SteamOnly ? "conSteamOnly" : c == Connection.SteamTraffic ? "conSteam" : "conUsual";
 
-        internal void Setup(Connection[] values, AskChoice[] choices, Button confirm, Toggle hide, TMP_Text message, TinyScaleTransition appear)
+        internal void Setup(Connection[] values, AskChoice[] choices, Button confirm, Toggle hide, TMP_Text message, RectTransform box, TinyScaleTransition appear)
         {
+            this.box = box;
+            message.raycastTarget = true;
+            message.gameObject.AddComponent<NewVersionLink>().Label = message;
             this.values = values;
             this.choices = choices;
             this.confirm = confirm;
@@ -390,12 +400,17 @@ namespace WildWoodsSmoothNet
                 if (focus == null) focus = d.MultiplayerEventSystem.currentSelectedGameObject;
             });
             for (int i = 0; i < choices.Length; i++) choices[i].Show(i == picked, choices[i].gameObject == focus);
-            string now = Lang.Code + picked + Plugin.SteamMode.Value;
+            string now = Lang.Code + picked + Plugin.SteamMode.Value + Versions.Newer;
             if (now == shown) return;
             shown = now;
             string key = Key(values[picked]);
             message.text = Lang.F("askTitle", Lang.T(Key(Plugin.SteamMode.Value))) + " " + Lang.T("askHint") + "\n\n<b>" + Lang.T(key) + "</b>\n"
                 + Lang.F(key + "Info", Lang.T("conSteam"));
+            if (Versions.Newer == null) return;
+            message.text += "\n\n<size=80%><link=\"new\"><u>" + Versions.NewerShort + "</u></link></size>";
+            if (grown) return;
+            grown = true;
+            box.sizeDelta += new Vector2(0f, 70f);
         }
 
         public void OnDeviceConnected(PlayerDevice device)

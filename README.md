@@ -6,7 +6,7 @@ A mod for Wild Woods that makes online co-op smooth. I made it because when I pl
 
 Tested on game version 0.7.0.
 
-Releases has 0.14.0. Some of the new things need more testing, they are marked below.
+Releases has 0.15.0. Some of the new things need more testing, they are marked below.
 
 ## What was wrong
 
@@ -41,7 +41,7 @@ It is better when both the host and the one who joins have it. If only one has t
 - in a Steam only room every button in the lobby worked twice for the host, so classes were skipped and the skin tabs did not switch. Fixed in 0.13.0
 - an enemy stuck behind an obstacle or off the screen is moved to the nearest place with a way to its target. Only the host needs the mod. Needs more testing
 - the corner text shows the host's mod version to a client and each player's version to the host, so it is clear when they differ. It works from 0.13.0 on
-- once a launch the mod asks GitHub whether there is a newer version and writes about it on the Network tab. It downloads nothing. To switch it off, set Check = false under [Updates] in the config
+- once a launch the mod asks GitHub whether there is a newer version and writes about it on the Network tab, and from 0.15.0 on also at the bottom of the main menu and in the connection window. A click opens the download page. It downloads nothing by itself. To switch it off, set Check = false under [Updates] in the config
 - the Bloodrage challenge. It is in the game with all its texts and effects, but the developers switched it off: some enemies come enraged and pass it on to others near the wagon. Off by default, the host turns it on in the settings, the others do not need the mod. It shows up from bushcraft level 5. Needs more testing
 - fewer jerks for the one who joins. Until the host confirmed a jump or an ability with a cooldown, the game kept turning it back into a run, so the character caught on obstacles and enemies and was pulled back. I found this in the game's code and fixed it in 0.14.0. Only the one who joins needs the mod. Needs more testing. To switch it off, set FixReplay = false under [Smoothing] in the config
 - a client puts items into the storage, takes them out and drops them on the ground without a delay too, also when jumping with a load. Only the one who joins needs the mod. Needs more testing
